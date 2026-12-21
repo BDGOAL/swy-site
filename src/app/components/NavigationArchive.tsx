@@ -16,6 +16,7 @@ import {
 } from '../utils/collectionSearch';
 import { SECTION_IDS, toLandingHash } from '../constants/landingSectionIds';
 import { LanguageSwitcher } from './LanguageSwitcher';
+import { AtmosphereSwitcher } from './AtmosphereSwitcher';
 import { CollectionLink } from './CollectionLink';
 import { LocalizedLink } from './LocalizedLink';
 import { hideImageOnError } from '../lib/productImages';
@@ -124,6 +125,8 @@ export function NavigationArchive() {
   const [navRecess, setNavRecess] = useState(0);
   /** 0 = hidden (hero), 1 = fully shown (post-hero) */
   const [navReveal, setNavReveal] = useState(1);
+  /** True when the fixed top navbar currently sits over a warm Paper-capable band */
+  const [overPaperBand, setOverPaperBand] = useState(false);
   const rafRef = useRef<number>(0);
 
   useEffect(() => {
@@ -162,17 +165,19 @@ export function NavigationArchive() {
       const y = window.scrollY;
       const vh = window.innerHeight;
       const onHome = location.pathname === '/';
+      const driftDraw = document.getElementById(SECTION_IDS.driftDraw);
       const archive = document.getElementById(SECTION_IDS.archive);
+      const firstBand = driftDraw || archive;
 
       let recess = 0;
 
-      if (onHome && archive) {
-        const archiveTop = archive.offsetTop;
+      if (onHome && firstBand) {
+        const bandTop = firstBand.offsetTop;
         const stage2Start = 44;
-        const collectionBlendStart = archiveTop - vh * 0.56;
-        const collectionDeep = archiveTop - vh * 0.2;
-        const revealStart = archiveTop - vh * 0.22;
-        const revealEnd = archiveTop - vh * 0.04;
+        const collectionBlendStart = bandTop - vh * 0.56;
+        const collectionDeep = bandTop - vh * 0.2;
+        const revealStart = bandTop - vh * 0.22;
+        const revealEnd = bandTop - vh * 0.04;
 
         if (y <= stage2Start) {
           recess = 0;
@@ -184,10 +189,16 @@ export function NavigationArchive() {
         }
 
         setNavReveal(smoothstep(revealStart, revealEnd, y));
+
+        // Any scrolled post-Hero area on landing uses Bleached Silk navbar when Silk mode is active
+        const probeY = 36;
+        const driftRect = firstBand.getBoundingClientRect();
+        setOverPaperBand(driftRect.top <= probeY);
       } else {
         const t = smoothstep(48, 420, y);
         recess = t * 0.62;
         setNavReveal(1);
+        setOverPaperBand(true);
       }
 
       setNavRecess(recess);
@@ -370,11 +381,14 @@ export function NavigationArchive() {
         }}
       >
       <nav
-        className="w-full overflow-hidden"
+        className={`w-full overflow-hidden transition-[background-color,color,border-color] duration-300 ${
+          overPaperBand ? 'swy-nav-paper-surface' : ''
+        }`}
         style={{
-          backgroundColor: `rgba(10, 10, 10, ${navBgAlpha})`,
-          backdropFilter: `saturate(1.03) blur(${navBlurPx}px)`,
-          WebkitBackdropFilter: `saturate(1.03) blur(${navBlurPx}px)`,
+          backgroundColor: `rgba(10, 10, 10, ${Math.max(0.72, navBgAlpha)})`,
+          backdropFilter: `saturate(1.03) blur(${Math.max(8, navBlurPx)}px)`,
+          WebkitBackdropFilter: `saturate(1.03) blur(${Math.max(8, navBlurPx)}px)`,
+          borderBottom: '1px solid rgba(248, 248, 249, 0.08)',
         }}
       >
         <div
@@ -407,10 +421,10 @@ export function NavigationArchive() {
                   link.to === ROUTES.collection ? (
                     <CollectionLink
                       key={`${link.to}-${link.label}`}
-                      className="whitespace-nowrap text-[10px] uppercase tracking-[0.24em] transition hover:text-[#F2F0ED]"
+                      className="whitespace-nowrap text-[11px] uppercase tracking-[0.22em] transition hover:text-[#F4EFE8]"
                       style={{
                         fontFamily: 'var(--font-sans)',
-                        color: `rgba(242, 240, 237, ${linkAlpha})`,
+                        color: `rgba(244, 239, 232, ${Math.max(0.74, linkAlpha)})`,
                       }}
                     >
                       {link.label}
@@ -424,10 +438,10 @@ export function NavigationArchive() {
                           ? onLandingSectionNav(link.landingSectionId)
                           : undefined
                       }
-                      className="whitespace-nowrap text-[10px] uppercase tracking-[0.24em] transition hover:text-[#F2F0ED]"
+                      className="whitespace-nowrap text-[11px] uppercase tracking-[0.22em] transition hover:text-[#F4EFE8]"
                       style={{
                         fontFamily: 'var(--font-sans)',
-                        color: `rgba(242, 240, 237, ${linkAlpha})`,
+                        color: `rgba(244, 239, 232, ${Math.max(0.74, linkAlpha)})`,
                       }}
                     >
                       {link.label}
@@ -440,7 +454,10 @@ export function NavigationArchive() {
                 className="flex items-center gap-1.5 sm:gap-2 lg:border-l lg:border-white/[0.1] lg:pl-3 xl:pl-4"
                 aria-label={t(siteCopy.nav.utilitiesAria)}
               >
-                <LanguageSwitcher className="[filter:drop-shadow(0_1px_3px_rgba(0,0,0,0.55))]" />
+                <div className="hidden md:inline-flex">
+                  <AtmosphereSwitcher className="[filter:drop-shadow(0_1px_3px_rgba(0,0,0,0.45))]" />
+                </div>
+                <LanguageSwitcher className="[filter:drop-shadow(0_1px_3px_rgba(0,0,0,0.45))]" />
                 <button
                   type="button"
                   onClick={toggleSearchPanel}
@@ -660,7 +677,7 @@ export function NavigationArchive() {
                 </button>
               </div>
 
-              <div className="flex-1 overflow-y-auto px-6 py-8">
+              <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-8">
                 <nav className="flex flex-col gap-5" aria-label={t(siteCopy.nav.primaryAria)}>
                   {navLinks.map((link) =>
                     link.to === ROUTES.collection ? (
@@ -690,6 +707,13 @@ export function NavigationArchive() {
                     )
                   )}
                 </nav>
+
+                <div className="mt-10 border-t border-white/12 pt-6">
+                  <p className="mb-3 text-[10px] uppercase tracking-[0.24em] text-[#F2F0ED]/56 swy-ui">
+                    {locale === 'en' ? 'Reading Atmosphere' : '瀏覽氛圍'}
+                  </p>
+                  <AtmosphereSwitcher />
+                </div>
               </div>
             </motion.div>
           </>

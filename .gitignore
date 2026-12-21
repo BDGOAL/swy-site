@@ -8,3 +8,4 @@ __MACOSX
 .venv
 .venv-seo
 *.pem
+.env*

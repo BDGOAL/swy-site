@@ -1,0 +1,250 @@
+/* ============================================================================
+   SWY Parfums — Brand Guideline 2026 Monochrome Dual-Color System
+   ============================================================================
+   Strictly adheres to SWY's official neutral monochrome palette (ZERO gold):
+     - Noir (墨黑):  #0A0A0A / #F2F0ED / #F8F8F9 / rgba(248,248,249,0.10)
+     - Silk (絲白):  #F8F8F9 / #FFFFFF / #302E2F / #494851 / rgba(48,46,47,0.10)
+
+   In default "obsidian" (墨黑) mode, the original site components render 100%
+   untouched with their native darkroom monochrome styling.
+   In "paper" (絲白) mode, post-Hero sections and inner pages transition cleanly
+   to SWY Bleached Silk (#F8F8F9) with Jet Black (#302E2F) typography.
+   ========================================================================== */
+
+:root,
+[data-swy-direction="obsidian"] {
+  --swy-mono-bg: #0A0A0A;
+  --swy-mono-bg-alt: #08090C;
+  --swy-mono-surface: rgba(248, 248, 249, 0.03);
+  --swy-mono-ink-1: #F2F0ED;
+  --swy-mono-ink-2: rgba(242, 240, 237, 0.66);
+  --swy-mono-ink-3: rgba(242, 240, 237, 0.42);
+  --swy-mono-border: rgba(248, 248, 249, 0.1);
+  --swy-mono-border-strong: rgba(248, 248, 249, 0.28);
+  --swy-mono-btn-bg: rgba(242, 240, 237, 0.08);
+  --swy-mono-btn-hover: rgba(242, 240, 237, 0.14);
+  --swy-mono-btn-ink: #F2F0ED;
+}
+
+[data-swy-direction="paper"] {
+  --swy-mono-bg: #F8F8F9;
+  --swy-mono-bg-alt: #F1F2F3;
+  --swy-mono-surface: #FFFFFF;
+  --swy-mono-ink-1: #302E2F;
+  --swy-mono-ink-2: #494851;
+  --swy-mono-ink-3: rgba(73, 72, 81, 0.64);
+  --swy-mono-border: rgba(48, 46, 47, 0.11);
+  --swy-mono-border-strong: rgba(48, 46, 47, 0.34);
+  --swy-mono-btn-bg: #302E2F;
+  --swy-mono-btn-hover: #1D1B1C;
+  --swy-mono-btn-ink: #F8F8F9;
+
+  /* Lighten global film vignette slightly so Silk mode stays crisp and luminous */
+  --swy-overlay-tint-opacity-noir: 0.04;
+  --swy-overlay-tint-opacity-ocean: 0.04;
+  --swy-overlay-grain-primary-opacity: 0.025;
+  --swy-overlay-grain-secondary-opacity: 0.015;
+  --swy-overlay-vignette-gradient: radial-gradient(
+    ellipse 85% 75% at 50% 45%,
+    transparent 60%,
+    rgba(48, 46, 47, 0.05) 100%
+  );
+  --swy-overlay-edge-fade-gradient: none;
+}
+
+/* Prevent jarring flash while toggling Noir <-> Silk */
+html.swy-theme-switching *,
+html.swy-theme-switching *::before,
+html.swy-theme-switching *::after {
+  transition-duration: 0.01ms !important;
+}
+
+.swy-tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================================
+   Silk (絲白 #F8F8F9) Mode Adaptation for Native SWY Main Components
+   Leaves the WebGL Hero (.swy-v68) untouched in deep cinema darkroom black.
+   ========================================================================== */
+[data-swy-direction="paper"] body {
+  background-color: #F8F8F9;
+  color: #302E2F;
+}
+
+/* Post-Hero landing sections & full inner pages */
+[data-swy-direction="paper"] #archive > section,
+[data-swy-direction="paper"] #brand-dna,
+[data-swy-direction="paper"] #brand-vision,
+[data-swy-direction="paper"] #acetate-reveal,
+[data-swy-direction="paper"] #conversion,
+[data-swy-direction="paper"] #contact,
+[data-swy-direction="paper"] footer,
+[data-swy-direction="paper"] main > div > section:not(.swy-v68) {
+  background-color: #F8F8F9 !important;
+  background-image: none !important;
+  color: #302E2F !important;
+}
+
+/* Subtle alternating silk depth for quiet gallery pacing */
+[data-swy-direction="paper"] #brand-dna,
+[data-swy-direction="paper"] #acetate-reveal,
+[data-swy-direction="paper"] #contact,
+[data-swy-direction="paper"] footer {
+  background-color: #F1F2F3 !important;
+}
+
+/* Inner routes (Collection / PDP / Contact) */
+[data-swy-direction="paper"] main .bg-\[\#0A0A0A\],
+[data-swy-direction="paper"] main .bg-\[\#0A0E14\],
+[data-swy-direction="paper"] main .bg-\[\#05060a\],
+[data-swy-direction="paper"] main .bg-\[\#050509\],
+[data-swy-direction="paper"] main .bg-black {
+  background-color: #F8F8F9 !important;
+}
+
+[data-swy-direction="paper"] main .bg-\[\#040508\]\/90,
+[data-swy-direction="paper"] main .bg-\[\#111\],
+[data-swy-direction="paper"] main .bg-\[\#141414\],
+[data-swy-direction="paper"] main .bg-black\/30,
+[data-swy-direction="paper"] main .bg-black\/40,
+[data-swy-direction="paper"] main .bg-white\/\[0\.02\],
+[data-swy-direction="paper"] main .bg-white\/\[0\.03\] {
+  background-color: #FFFFFF !important;
+}
+
+/* Typography polarity inversion for native eggshell/white inks -> Jet Black / Anthracite */
+[data-swy-direction="paper"] main :not(.swy-v68):not(.swy-v68 *):not(.swy-keep-dark):not(.swy-keep-dark *)[class*="text-[#F2F0ED]"],
+[data-swy-direction="paper"] main :not(.swy-v68):not(.swy-v68 *):not(.swy-keep-dark):not(.swy-keep-dark *)[class*="text-[#F8F8F9]"],
+[data-swy-direction="paper"] main :not(.swy-v68):not(.swy-v68 *):not(.swy-keep-dark):not(.swy-keep-dark *)[class*="text-white"] {
+  color: #302E2F;
+}
+
+[data-swy-direction="paper"] main :not(.swy-v68):not(.swy-v68 *):not(.swy-keep-dark):not(.swy-keep-dark *)[class*="text-[#F2F0ED]/6"],
+[data-swy-direction="paper"] main :not(.swy-v68):not(.swy-v68 *):not(.swy-keep-dark):not(.swy-keep-dark *)[class*="text-[#F2F0ED]/7"],
+[data-swy-direction="paper"] main :not(.swy-v68):not(.swy-v68 *):not(.swy-keep-dark):not(.swy-keep-dark *)[class*="text-[#F2F0ED]/5"] {
+  color: #494851;
+}
+
+[data-swy-direction="paper"] main :not(.swy-v68):not(.swy-v68 *):not(.swy-keep-dark):not(.swy-keep-dark *)[class*="text-[#F2F0ED]/4"],
+[data-swy-direction="paper"] main :not(.swy-v68):not(.swy-v68 *):not(.swy-keep-dark):not(.swy-keep-dark *)[class*="text-[#F2F0ED]/3"],
+[data-swy-direction="paper"] main :not(.swy-v68):not(.swy-v68 *):not(.swy-keep-dark):not(.swy-keep-dark *)[class*="text-[#F2F0ED]/2"] {
+  color: rgba(73, 72, 81, 0.66);
+}
+
+/* Hairline borders & rings in Silk mode */
+[data-swy-direction="paper"] main :not(.swy-v68):not(.swy-v68 *):not(.swy-keep-dark):not(.swy-keep-dark *)[class*="border-white"],
+[data-swy-direction="paper"] main :not(.swy-v68):not(.swy-v68 *):not(.swy-keep-dark):not(.swy-keep-dark *)[class*="border-[#F2F0ED]"] {
+  border-color: rgba(48, 46, 47, 0.14);
+}
+
+[data-swy-direction="paper"] main :not(.swy-v68):not(.swy-v68 *):not(.swy-keep-dark):not(.swy-keep-dark *)[class*="ring-white"] {
+  --tw-ring-color: rgba(48, 46, 47, 0.1);
+}
+
+/* Primary CTA in Silk mode */
+[data-swy-direction="paper"] .conversion-section__action--primary {
+  background-color: #302E2F !important;
+  border-color: #302E2F !important;
+  color: #F8F8F9 !important;
+}
+
+[data-swy-direction="paper"] .conversion-section__action--primary:hover {
+  background-color: #1B1A1B !important;
+}
+
+/* Hide dark gradient overlay layers inside #archive when in Silk mode */
+[data-swy-direction="paper"] #archive > section > div[aria-hidden] {
+  opacity: 0 !important;
+}
+
+/* Keep CollectionGrid cards crisp on Silk background */
+[data-swy-direction="paper"] #archive article,
+[data-swy-direction="paper"] #archive a[class*="bg-"] {
+  background-color: #FFFFFF !important;
+  border-color: rgba(48, 46, 47, 0.1) !important;
+}
+
+/* Ensure subtle line dividers in Silk mode stay visible */
+[data-swy-direction="paper"] main :not(.swy-v68):not(.swy-v68 *):not(.swy-keep-dark):not(.swy-keep-dark *)[class*="bg-[#F2F0ED]/"] {
+  background-color: rgba(48, 46, 47, 0.18) !important;
+}
+
+/* Invert light wordmark logo in Footer when on Silk background */
+[data-swy-direction="paper"] footer img[src*="logo"] {
+  filter: invert(1) brightness(0.2);
+}
+
+/* ============================================================================
+   Adaptive Frosted Bleached-Silk Navbar when over Silk sections
+   ========================================================================== */
+[data-swy-direction="paper"] nav.swy-nav-paper-surface {
+  background-color: rgba(248, 248, 249, 0.92) !important;
+  border-bottom: 1px solid rgba(48, 46, 47, 0.09) !important;
+  color: #302E2F !important;
+}
+
+[data-swy-direction="paper"] nav.swy-nav-paper-surface img[src*="logo"] {
+  filter: invert(1) brightness(0.2);
+}
+
+[data-swy-direction="paper"] nav.swy-nav-paper-surface a,
+[data-swy-direction="paper"] nav.swy-nav-paper-surface button {
+  color: #302E2F !important;
+}
+
+[data-swy-direction="paper"] nav.swy-nav-paper-surface [role="group"] {
+  background-color: rgba(48, 46, 47, 0.05) !important;
+  border-color: rgba(48, 46, 47, 0.15) !important;
+  box-shadow: none !important;
+}
+
+[data-swy-direction="paper"] nav.swy-nav-paper-surface [role="group"] button {
+  color: rgba(48, 46, 47, 0.52) !important;
+}
+
+[data-swy-direction="paper"] nav.swy-nav-paper-surface [role="group"] button[aria-pressed="true"] {
+  background-color: #302E2F !important;
+  color: #F8F8F9 !important;
+  box-shadow: none !important;
+}
+
+[data-swy-direction="paper"] nav.swy-nav-paper-surface svg {
+  color: #302E2F !important;
+}
+
+/* Quiet shoreline light shimmer (pure silver-white, zero gold) */
+@keyframes swy-shore-sheen {
+  0%, 100% {
+    opacity: 0.06;
+    transform: translate3d(-1.5%, 0, 0);
+  }
+  50% {
+    opacity: 0.14;
+    transform: translate3d(1.5%, 0, 0);
+  }
+}
+
+.swy-shore-sheen {
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(248, 248, 249, 0.14) 48%,
+    transparent 76%
+  );
+  animation: swy-shore-sheen 11s ease-in-out infinite;
+}
+
+.swy-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.swy-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swy-shore-sheen {
+    animation: none !important;
+  }
+}

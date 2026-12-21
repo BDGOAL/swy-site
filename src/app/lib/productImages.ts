@@ -54,28 +54,77 @@ export function pdpImageAlt(
 }
 
 /**
+ * Official SWY Shopify CDN fallback photos (used ONLY when Storefront API
+ * credentials are not configured in preview environments; live Shopify media
+ * always takes precedence).
+ */
+const OFFICIAL_CDN_BY_NAME: Record<string, string[]> = {
+  "the last snow": [
+    "https://cdn.shopify.com/s/files/1/0268/0098/0048/files/TLS2.png?v=1774258760",
+    "https://cdn.shopify.com/s/files/1/0268/0098/0048/files/TLS.png?v=1774258760",
+  ],
+  "the first rose": [
+    "https://cdn.shopify.com/s/files/1/0268/0098/0048/files/IG-33.png?v=1780999543",
+  ],
+  "it means no worries": [
+    "https://cdn.shopify.com/s/files/1/0268/0098/0048/files/IG-34.png?v=1780999656",
+    "https://cdn.shopify.com/s/files/1/0268/0098/0048/files/IMNW2.png?v=1774258660",
+  ],
+  "the old library": [
+    "https://cdn.shopify.com/s/files/1/0268/0098/0048/files/TOL2.png?v=1774258642",
+  ],
+  "the men's garage": [
+    "https://cdn.shopify.com/s/files/1/0268/0098/0048/files/TMG.png?v=1774258601",
+    "https://cdn.shopify.com/s/files/1/0268/0098/0048/files/TMG2.png?v=1774258600",
+  ],
+  "i'm rich": [
+    "https://cdn.shopify.com/s/files/1/0268/0098/0048/files/IG-37.png?v=1780999730",
+  ],
+  "the morning after i quit": [
+    "https://cdn.shopify.com/s/files/1/0268/0098/0048/files/TMAIQ3.png?v=1774258502",
+  ],
+  "the night was mine": [
+    "https://cdn.shopify.com/s/files/1/0268/0098/0048/files/IG-38.png?v=1780999771",
+  ],
+};
+
+function fallbackImagesFor(productName: string): ProductImage[] {
+  const urls = OFFICIAL_CDN_BY_NAME[productName.trim().toLowerCase()] || [];
+  return urls.map((url) => ({
+    url,
+    alt: pdpImageAlt(productName),
+    width: 864,
+    height: 1184,
+  }));
+}
+
+/**
  * Collection / search / related card image:
- * featuredImage → null (dark wrapper only)
+ * featuredImage → official SWY CDN fallback → null
  */
 export function resolveProductCardImage(opts: {
   featuredImage?: ProductImage | null;
   productName: string;
 }): ProductImage | null {
-  const pick = opts.featuredImage ?? null;
+  const pick = opts.featuredImage ?? fallbackImagesFor(opts.productName)[0] ?? null;
   if (!pick) return null;
   return { ...pick, alt: cardImageAlt(opts.productName, pick.alt) };
 }
 
 /**
  * PDP primary image:
- * featuredImage → first gallery → null (dark stage only)
+ * featuredImage → first gallery → official SWY CDN fallback → null
  */
 export function resolveFeaturedImage(opts: {
   featuredImage?: ProductImage | null;
   galleryImages?: ProductImage[];
   productName: string;
 }): ProductImage | null {
-  const pick = opts.featuredImage ?? opts.galleryImages?.[0] ?? null;
+  const pick =
+    opts.featuredImage ??
+    opts.galleryImages?.[0] ??
+    fallbackImagesFor(opts.productName)[0] ??
+    null;
   if (!pick) return null;
   return { ...pick, alt: pdpImageAlt(opts.productName, pick.alt) };
 }
@@ -84,7 +133,7 @@ export function resolveFeaturedImage(opts: {
  * PDP gallery in Shopify Admin order.
  * - Deduplicate by URL
  * - Prepend featuredImage only when it is not already present
- * - Empty array when Shopify has no usable images (no local/stock fallback)
+ * - Falls back to official SWY CDN images only when Shopify list is empty
  */
 export function resolveGalleryImages(opts: {
   featuredImage?: ProductImage | null;
@@ -111,6 +160,12 @@ export function resolveGalleryImages(opts: {
   }
   for (const img of shopifyList) {
     push(img);
+  }
+
+  if (out.length === 0) {
+    for (const img of fallbackImagesFor(opts.productName)) {
+      push(img);
+    }
   }
 
   return out;

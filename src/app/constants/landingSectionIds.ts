@@ -6,6 +6,7 @@
  * `--landing-anchor-scroll-margin` (tuned to the fixed header in NavigationArchive).
  */
 export const SECTION_IDS = {
+  driftDraw: "drift-draw",
   archive: "archive",
   brandDna: "brand-dna",
   brandVision: "brand-vision",

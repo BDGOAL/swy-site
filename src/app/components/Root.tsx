@@ -1,7 +1,8 @@
 import { useLayoutEffect } from "react";
 import { Outlet, useLocation } from "react-router";
 import { CollectionSearchProvider } from "../context/CollectionSearchContext";
-import { LanguageProvider } from "../context/LanguageContext";
+import { DirectionProvider } from "../context/DirectionContext";
+import { LanguageProvider, useLanguage } from "../context/LanguageContext";
 import { ThemeProvider } from "../context/ThemeContext";
 import { useShopify } from "../context/ShopifyContext";
 import { FilmGrainOverlay } from "./FilmGrainOverlay";
@@ -11,45 +12,54 @@ import { SiteSeo } from "./SiteSeo";
 
 function RootContent() {
   const { isCartOpen, closeCart } = useShopify();
+  const { locale } = useLanguage();
   const location = useLocation();
 
-  /** Reset scroll on route changes only. Locale query changes must preserve cinematic hero progress. */
+  /** Reset scroll on route changes only. Locale changes preserve scroll position. */
   useLayoutEffect(() => {
     if (location.hash) return;
     window.scrollTo(0, 0);
   }, [location.pathname]);
 
   return (
-    <div 
+    <div
       // overflow-x-hidden computes overflow-y:auto and breaks sticky descendants (cinematic hero).
-      className="min-h-screen w-full overflow-x-clip relative" 
-      style={{ 
-        position: 'relative',
-        backgroundColor: '#0A0E14'
+      className="min-h-screen w-full overflow-x-clip relative"
+      style={{
+        position: "relative",
+        backgroundColor: "#0A0E14",
       }}
     >
+      <a href="#main-content" className="swy-skip-link swy-ui">
+        {locale === "en" ? "Skip to main content" : "跳至主要內容"}
+      </a>
+
       <SiteSeo />
       <ShoppingCart isOpen={isCartOpen} onClose={closeCart} />
 
       {/* Global Film Grain Overlay */}
       <FilmGrainOverlay />
 
-      {/* Global Navigation */}
+      {/* Global Navigation (includes Noir / Paper atmosphere switcher) */}
       <NavigationArchive />
 
-      <Outlet />
+      <main id="main-content" tabIndex={-1} className="outline-none">
+        <Outlet />
+      </main>
     </div>
   );
 }
 
 export function Root() {
   return (
-    <ThemeProvider>
-      <CollectionSearchProvider>
-        <LanguageProvider>
-          <RootContent />
-        </LanguageProvider>
-      </CollectionSearchProvider>
-    </ThemeProvider>
+    <DirectionProvider>
+      <ThemeProvider>
+        <CollectionSearchProvider>
+          <LanguageProvider>
+            <RootContent />
+          </LanguageProvider>
+        </CollectionSearchProvider>
+      </ThemeProvider>
+    </DirectionProvider>
   );
 }

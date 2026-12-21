@@ -1,0 +1,669 @@
+@import url('https://fonts.googleapis.com/css2?family=Chiron+Sung+HK:wght@400;500&display=swap');
+
+/* Scoped strictly to .swy-v68 so zero rules affect any other section of SWY */
+.swy-v68 {
+  position: relative;
+  height: 440svh;
+  min-height: 2300px;
+  background: #0a0a0a;
+  color: #f2f0ed;
+  isolation: isolate;
+}
+
+.swy-v68 * {
+  box-sizing: border-box;
+}
+
+.swy-v68__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: #0a0a0a;
+  touch-action: pan-y;
+  isolation: isolate;
+}
+
+.swy-v68__fallback,
+.swy-v68__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.swy-v68__fallback {
+  z-index: 1;
+  object-fit: cover;
+  object-position: center;
+  transition: opacity 0.55s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.swy-v68__fallback.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.swy-v68__canvas {
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Subtle organic drifting sea-mist / underwater dust motes */
+.swy-v68__dust {
+  position: absolute;
+  inset: -6%;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0.30;
+  background-image:
+    radial-gradient(1.5px 1.5px at 18% 26%, rgba(248, 248, 249, 0.42) 0%, transparent 100%),
+    radial-gradient(1px 1px at 42% 62%, rgba(230, 231, 232, 0.36) 0%, transparent 100%),
+    radial-gradient(2px 2px at 64% 34%, rgba(248, 248, 249, 0.32) 0%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 78% 72%, rgba(166, 177, 194, 0.38) 0%, transparent 100%),
+    radial-gradient(1.6px 1.6px at 30% 80%, rgba(230, 231, 232, 0.32) 0%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 86% 22%, rgba(248, 248, 249, 0.28) 0%, transparent 100%);
+  will-change: transform, opacity;
+}
+
+/* Editorial asymmetric scrim protecting left typography + seamless bottom merge into #0A0E14 */
+.swy-v68__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(6, 9, 14, 0.74) 0%, rgba(6, 9, 14, 0.44) 40%, rgba(6, 9, 14, 0.06) 70%, transparent 100%),
+    linear-gradient(180deg, rgba(6, 7, 10, 0.42) 0%, transparent 20%, transparent 74%, rgba(10, 10, 10, 0.92) 100%);
+}
+
+/* Minimal cinema framing topbar */
+.swy-v68__topbar {
+  position: absolute;
+  z-index: 12;
+  top: clamp(28px, 4.6vh, 52px);
+  left: clamp(28px, 6.4vw, 110px);
+  right: clamp(28px, 6.4vw, 110px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.swy-v68__eyebrow {
+  font: 400 10.5px/1.6 Arial, sans-serif;
+  letter-spacing: 0.30em;
+  color: rgba(242, 235, 226, 0.80);
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.55);
+}
+
+.swy-v68__skip {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 2px 6px 10px;
+  border: 0;
+  background: transparent;
+  color: rgba(242, 235, 226, 0.68);
+  font: 400 10px/1.4 Arial, sans-serif;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.2s ease-out, transform 0.15s ease-out;
+}
+
+.swy-v68__skip-icon {
+  transition: transform 0.22s cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (hover: hover) {
+  .swy-v68__skip:hover {
+    color: #ffffff;
+  }
+  .swy-v68__skip:hover .swy-v68__skip-icon {
+    transform: translateY(2px);
+  }
+}
+
+.swy-v68__skip:active {
+  transform: scale(0.96);
+}
+
+/* Beat 0: Opening Underwater Crest with Staggered Film Entrance */
+.swy-v68__opening {
+  position: absolute;
+  z-index: 9;
+  inset: 0;
+  pointer-events: none;
+  will-change: opacity, transform, filter;
+}
+
+@keyframes swyIntroReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
+}
+
+.swy-v68__intro-item {
+  animation: swyIntroReveal 720ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.swy-v68__intro-item--1 {
+  animation-delay: 120ms;
+}
+
+.swy-v68__intro-item--2 {
+  animation-delay: 260ms;
+}
+
+.swy-v68__logo {
+  position: absolute;
+  top: 29%;
+  left: clamp(32px, 6.4vw, 110px);
+  width: clamp(178px, 19.5vw, 282px);
+}
+
+.swy-v68__logo img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 28px rgba(0, 0, 0, 0.44));
+}
+
+.swy-v68__opening-signature {
+  position: absolute;
+  left: clamp(32px, 6.4vw, 110px);
+  bottom: clamp(114px, 15vh, 174px);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-shadow: 0 2px 22px rgba(0, 0, 0, 0.72);
+}
+
+.swy-v68__opening-signature span {
+  font: 400 clamp(17px, 1.45vw, 23px)/1.4 Georgia, serif;
+  color: rgba(244, 239, 232, 0.94);
+  letter-spacing: 0.02em;
+}
+
+.swy-v68__opening-signature em {
+  font: italic 400 clamp(19px, 1.8vw, 27px)/1.35 Georgia, serif;
+  color: rgba(236, 224, 206, 0.82);
+}
+
+/* Narrative Beats 1–3 */
+.swy-v68__cue {
+  position: absolute;
+  z-index: 10;
+  left: clamp(32px, 6.4vw, 110px);
+  width: min(48vw, 640px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  text-shadow: 0 3px 28px rgba(0, 0, 0, 0.68);
+}
+
+.swy-v68__cue--1,
+.swy-v68__cue--2 {
+  top: 50%;
+  margin-top: -86px;
+}
+
+.swy-v68__cue--3 {
+  top: 50%;
+  margin-top: -194px;
+  width: min(46vw, 580px);
+}
+
+.swy-v68__cue small {
+  display: block;
+  margin-bottom: 16px;
+  font: 400 10.5px/1.6 Arial, sans-serif;
+  letter-spacing: 0.26em;
+  color: rgba(242, 240, 237, 0.56);
+  font-variant-numeric: tabular-nums;
+}
+
+.swy-v68__cue h2 {
+  margin: 0;
+  font: italic 400 clamp(25px, 2.6vw, 41px)/1.28 Georgia, 'Times New Roman', serif;
+  letter-spacing: -0.012em;
+  color: #f6f2ec;
+  text-wrap: pretty;
+}
+
+.swy-v68--zh .swy-v68__cue h2 {
+  font-family: "Chiron Sung HK", "Songti TC", "Noto Serif TC", serif;
+  font-weight: 400;
+  font-style: normal;
+  font-size: clamp(23px, 2.32vw, 38px);
+  letter-spacing: 0.04em;
+  line-height: 1.58;
+}
+
+.swy-v68__clause {
+  display: block;
+}
+
+.swy-v68--zh .swy-v68__clause {
+  white-space: nowrap;
+}
+
+.swy-v68__note {
+  margin: 18px 0 0;
+  font-size: 13.5px;
+  line-height: 1.78;
+  color: rgba(238, 231, 222, 0.80);
+  max-width: 44ch;
+}
+
+.swy-v68__product-meta {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(242, 235, 226, 0.20);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-width: 340px;
+}
+
+.swy-v68__product-title {
+  font: italic 400 17.5px/1.35 Georgia, serif;
+  color: #f6f2ec;
+}
+
+.swy-v68__product-spec {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: rgba(238, 231, 222, 0.70);
+  font-variant-numeric: tabular-nums;
+}
+
+.swy-v68__actions {
+  margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.swy-v68__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 22px;
+  font-size: 11px;
+  letter-spacing: 0.21em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.22s ease-out,
+    color 0.22s ease-out,
+    border-color 0.22s ease-out,
+    box-shadow 0.22s ease-out,
+    transform 0.15s ease-out;
+}
+
+.swy-v68__btn:active {
+  transform: scale(0.96);
+}
+
+.swy-v68__btn--primary {
+  padding-right: 19px; /* optical balance for trailing arrow */
+  background: #f3eee7;
+  color: #090d13;
+  border: 1px solid #f3eee7;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+.swy-v68__btn-arrow {
+  transition: transform 0.22s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.swy-v68__btn--ghost {
+  background: rgba(10, 14, 20, 0.42);
+  color: #f3eee7;
+  border: 1px solid rgba(243, 238, 231, 0.34);
+  backdrop-filter: blur(8px);
+}
+
+@media (hover: hover) {
+  .swy-v68__btn--primary:hover {
+    background: #ffffff;
+    border-color: #ffffff;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+  }
+  .swy-v68__btn--primary:hover .swy-v68__btn-arrow {
+    transform: translateX(3px);
+  }
+  .swy-v68__btn--ghost:hover {
+    background: rgba(243, 238, 231, 0.12);
+    border-color: rgba(243, 238, 231, 0.72);
+  }
+}
+
+.swy-v68__btn:focus-visible,
+.swy-v68__skip:focus-visible,
+.swy-v68__chapter-btn:focus-visible {
+  outline: 1px solid rgba(248, 248, 249, 0.72);
+  outline-offset: 3px;
+}
+
+/* Bottom Cinema Film Ruler */
+.swy-v68__hud {
+  position: absolute;
+  z-index: 12;
+  left: clamp(28px, 6.4vw, 110px);
+  right: clamp(28px, 6.4vw, 110px);
+  bottom: max(24px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.swy-v68__meter {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  pointer-events: none;
+}
+
+.swy-v68__meter-track {
+  position: relative;
+  width: clamp(68px, 9.5vw, 124px);
+  height: 1px;
+  background: rgba(242, 235, 226, 0.24);
+  overflow: hidden;
+}
+
+.swy-v68__meter-fill {
+  position: absolute;
+  inset: 0;
+  background: rgba(248, 248, 249, 0.88);
+  transform-origin: left center;
+  transform: scaleX(0.03);
+}
+
+.swy-v68__meter-label {
+  font: 400 10.5px/1.5 Arial, sans-serif;
+  letter-spacing: 0.19em;
+  color: rgba(242, 235, 226, 0.80);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Quiet editorial 4-chapter clickable ruler (replaces developer lighting toggle) */
+.swy-v68__chapters {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swy-v68__chapter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 6px;
+  border: 0;
+  background: transparent;
+  color: rgba(242, 235, 226, 0.44);
+  font: 400 10px/1 Arial, sans-serif;
+  letter-spacing: 0.16em;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.2s ease-out, transform 0.15s ease-out;
+}
+
+.swy-v68__chapter-tick {
+  display: block;
+  width: 10px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.55;
+  transition: width 0.28s cubic-bezier(0.2, 0, 0, 1), opacity 0.2s ease-out, background-color 0.2s ease-out;
+}
+
+.swy-v68__chapter-btn.is-active {
+  color: rgba(246, 240, 232, 0.96);
+}
+
+.swy-v68__chapter-btn.is-active .swy-v68__chapter-tick {
+  width: 22px;
+  opacity: 1;
+  background: rgba(248, 248, 249, 0.88);
+}
+
+@media (hover: hover) {
+  .swy-v68__chapter-btn:hover {
+    color: rgba(246, 240, 232, 0.90);
+  }
+}
+
+.swy-v68__chapter-btn:active {
+  transform: scale(0.96);
+}
+
+/* Center subtle scroll breathing cue */
+.swy-v68__scroll {
+  position: absolute;
+  z-index: 10;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+  font: 400 9.5px/1.4 Arial, sans-serif;
+  letter-spacing: 0.28em;
+  color: rgba(244, 238, 230, 0.82);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.swy-v68__scroll-line {
+  position: relative;
+  display: block;
+  width: 1px;
+  height: 24px;
+  background: rgba(244, 238, 230, 0.22);
+  overflow: hidden;
+}
+
+@keyframes swyScrollDrop {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+
+.swy-v68__scroll-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent, rgba(248, 248, 249, 0.78));
+  animation: swyScrollDrop 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Mobile Layout (<= 767px) */
+@media (max-width: 767px) {
+  .swy-v68 {
+    height: 340svh;
+    min-height: 0;
+  }
+
+  .swy-v68__scrim {
+    background:
+      linear-gradient(180deg, rgba(6, 9, 14, 0.78) 0%, rgba(6, 9, 14, 0.20) 34%, rgba(6, 9, 14, 0.18) 50%, rgba(8, 11, 16, 0.88) 72%, rgba(10, 14, 20, 0.96) 100%);
+  }
+
+  .swy-v68__topbar {
+    left: 22px;
+    right: 22px;
+    top: max(20px, env(safe-area-inset-top));
+  }
+
+  .swy-v68__eyebrow {
+    font-size: 9px;
+  }
+
+  .swy-v68__skip {
+    font-size: 9.5px;
+  }
+
+  .swy-v68__logo {
+    left: 22px;
+    top: 14%;
+    width: clamp(144px, 39vw, 198px);
+  }
+
+  .swy-v68__opening-signature {
+    left: 22px;
+    bottom: clamp(82px, 13.5svh, 126px);
+  }
+
+  .swy-v68__opening-signature span {
+    font-size: 18px;
+  }
+
+  .swy-v68__opening-signature em {
+    font-size: 20px;
+  }
+
+  .swy-v68__cue {
+    left: 22px;
+    right: 22px;
+    width: auto;
+  }
+
+  .swy-v68__cue--1,
+  .swy-v68__cue--2 {
+    top: 13.5%;
+    margin-top: 0;
+  }
+
+  .swy-v68__cue--3 {
+    top: auto;
+    bottom: clamp(58px, 7.5svh, 82px);
+    margin-top: 0;
+    width: auto;
+  }
+
+  .swy-v68__cue small {
+    font-size: 8.5px;
+    margin-bottom: 8px;
+  }
+
+  .swy-v68__cue h2,
+  .swy-v68--zh .swy-v68__cue h2 {
+    font-size: clamp(19px, 5.1vw, 24px);
+    line-height: 1.46;
+  }
+
+  .swy-v68--zh .swy-v68__clause {
+    white-space: normal;
+  }
+
+  .swy-v68__note {
+    display: none;
+  }
+
+  .swy-v68__product-meta {
+    margin-top: 10px;
+    padding-top: 8px;
+  }
+
+  .swy-v68__product-title {
+    font-size: 15px;
+  }
+
+  .swy-v68__actions {
+    margin-top: 14px;
+    gap: 8px;
+  }
+
+  .swy-v68__btn {
+    min-height: 40px;
+    padding: 0 15px;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+  }
+
+  .swy-v68__hud {
+    left: 22px;
+    right: 22px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+  }
+
+  .swy-v68__chapter-num {
+    display: none;
+  }
+
+  .swy-v68__chapter-tick {
+    width: 12px;
+  }
+
+  .swy-v68__chapter-btn.is-active .swy-v68__chapter-tick {
+    width: 24px;
+  }
+
+  .swy-v68__scroll {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swy-v68 {
+    height: auto;
+    min-height: 100svh;
+  }
+
+  .swy-v68__stage {
+    position: relative;
+  }
+
+  .swy-v68__intro-item,
+  .swy-v68__scroll-line::after {
+    animation: none !important;
+  }
+
+  .swy-v68__opening,
+  .swy-v68__cue--1,
+  .swy-v68__cue--2,
+  .swy-v68__scroll,
+  .swy-v68__chapters {
+    display: none;
+  }
+
+  .swy-v68__cue--3,
+  .swy-v68__cue--3 [data-stagger] {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    filter: none !important;
+    transform: none !important;
+  }
+}
