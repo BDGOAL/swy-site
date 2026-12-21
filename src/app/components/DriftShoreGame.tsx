@@ -93,6 +93,16 @@ export function DriftShoreGame() {
       setHoveredIdx(spotIdx);
       setDiscoveredSpots((prev) => (prev.includes(spotIdx) ? prev : [...prev, spotIdx]));
 
+      // Preload the chosen bottle portrait immediately during the zoom transition
+      const picked = tideMapping[spotIdx];
+      if (picked) {
+        const card = resolveProductCardImage({ productName: picked.name });
+        if (card?.url) {
+          const preload = new Image();
+          preload.src = card.url;
+        }
+      }
+
       if (reduce) {
         setPhase("revealed");
         return;
@@ -103,7 +113,7 @@ export function DriftShoreGame() {
         setPhase("revealed");
       }, 420);
     },
-    [phase, reduce]
+    [phase, reduce, tideMapping]
   );
 
   const handleBackToShore = useCallback(() => {
@@ -165,7 +175,7 @@ export function DriftShoreGame() {
       }}
       aria-labelledby="drift-shore-heading"
     >
-      <div className="mx-auto w-full max-w-[1440px] px-6 pb-20 pt-24 md:px-10 md:pb-28 md:pt-28 lg:px-14 lg:pb-32 lg:pt-32">
+      <div className="mx-auto w-full max-w-[1440px] px-4 pb-20 pt-24 sm:px-6 md:px-10 md:pb-28 md:pt-28 lg:px-14 lg:pb-32 lg:pt-32">
         {/* Native SWY quiet editorial header (matches BrandDNA & AcetateReveal proportions) */}
         <div className="mb-10 flex flex-col gap-4 md:mb-12 md:flex-row md:items-end md:justify-between">
           <div className="max-w-[34rem]">
@@ -215,16 +225,15 @@ export function DriftShoreGame() {
               exit={{ opacity: 0 }}
               transition={{ duration: reduce ? 0.12 : 0.36, ease: EDITORIAL_EASE }}
             >
-              {/* Clean Exhibition Plate — thin 1px border, zero pins, pure monochrome photography */}
+              {/* Clean Exhibition Plate — full 16:9 shoreline visible on mobile & desktop, zero cropping */}
               <div
-                className="p-2 md:p-3"
+                className="p-1.5 sm:p-2 md:p-3"
                 style={{
                   border: "1px solid var(--swy-mono-border)",
                   backgroundColor: "var(--swy-mono-surface)",
                 }}
               >
-                <div className="swy-no-scrollbar overflow-x-auto sm:overflow-visible">
-                  <div className="swy-keep-dark relative aspect-[16/9] w-full min-w-[640px] overflow-hidden bg-[#06070A] sm:min-w-0">
+                <div className="swy-keep-dark relative aspect-[16/9] w-full overflow-hidden bg-[#06070A]">
                     <motion.div
                       className="relative h-full w-full will-change-transform"
                       style={{
@@ -309,8 +318,8 @@ export function DriftShoreGame() {
                               top: `${spot.y}%`,
                               width: `${spot.w}%`,
                               height: `${spot.h}%`,
-                              minWidth: "56px",
-                              minHeight: "48px",
+                              minWidth: "44px",
+                              minHeight: "44px",
                               zIndex: isHovered ? 30 : 15,
                             }}
                           >
@@ -352,7 +361,6 @@ export function DriftShoreGame() {
                         );
                       })}
                     </motion.div>
-                  </div>
                 </div>
               </div>
 
@@ -372,8 +380,8 @@ export function DriftShoreGame() {
                   </span>
                   <span className="sm:hidden">
                     {isEn
-                      ? "Swipe the shoreline and tap any bottle."
-                      : "左右滑動海岸，輕點任一支漂流瓶。"}
+                      ? "Tap any bottle along the shore to pick it up."
+                      : "輕點岸邊任一支漂流瓶即可拾起。"}
                   </span>
                 </p>
 

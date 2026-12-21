@@ -615,7 +615,7 @@
   .swy-v68__hud {
     left: 22px;
     right: 22px;
-    bottom: max(14px, env(safe-area-inset-bottom));
+    bottom: max(22px, env(safe-area-inset-bottom));
   }
 
   .swy-v68__chapter-num {

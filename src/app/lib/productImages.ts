@@ -60,31 +60,31 @@ export function pdpImageAlt(
  */
 const OFFICIAL_CDN_BY_NAME: Record<string, string[]> = {
   "the last snow": [
-    "https://cdn.shopify.com/s/files/1/0268/0098/0048/files/TLS2.png?v=1774258760",
-    "https://cdn.shopify.com/s/files/1/0268/0098/0048/files/TLS.png?v=1774258760",
+    "https://cdn.shopify.com/s/files/1/0268/0098/0048/files/TLS2.png?v=1774258760&width=960",
+    "https://cdn.shopify.com/s/files/1/0268/0098/0048/files/TLS.png?v=1774258760&width=960",
   ],
   "the first rose": [
-    "https://cdn.shopify.com/s/files/1/0268/0098/0048/files/IG-33.png?v=1780999543",
+    "https://cdn.shopify.com/s/files/1/0268/0098/0048/files/IG-33.png?v=1780999543&width=960",
   ],
   "it means no worries": [
-    "https://cdn.shopify.com/s/files/1/0268/0098/0048/files/IG-34.png?v=1780999656",
-    "https://cdn.shopify.com/s/files/1/0268/0098/0048/files/IMNW2.png?v=1774258660",
+    "https://cdn.shopify.com/s/files/1/0268/0098/0048/files/IG-34.png?v=1780999656&width=960",
+    "https://cdn.shopify.com/s/files/1/0268/0098/0048/files/IMNW2.png?v=1774258660&width=960",
   ],
   "the old library": [
-    "https://cdn.shopify.com/s/files/1/0268/0098/0048/files/TOL2.png?v=1774258642",
+    "https://cdn.shopify.com/s/files/1/0268/0098/0048/files/TOL2.png?v=1774258642&width=960",
   ],
   "the men's garage": [
-    "https://cdn.shopify.com/s/files/1/0268/0098/0048/files/TMG.png?v=1774258601",
-    "https://cdn.shopify.com/s/files/1/0268/0098/0048/files/TMG2.png?v=1774258600",
+    "https://cdn.shopify.com/s/files/1/0268/0098/0048/files/TMG.png?v=1774258601&width=960",
+    "https://cdn.shopify.com/s/files/1/0268/0098/0048/files/TMG2.png?v=1774258600&width=960",
   ],
   "i'm rich": [
-    "https://cdn.shopify.com/s/files/1/0268/0098/0048/files/IG-37.png?v=1780999730",
+    "https://cdn.shopify.com/s/files/1/0268/0098/0048/files/IG-37.png?v=1780999730&width=960",
   ],
   "the morning after i quit": [
-    "https://cdn.shopify.com/s/files/1/0268/0098/0048/files/TMAIQ3.png?v=1774258502",
+    "https://cdn.shopify.com/s/files/1/0268/0098/0048/files/TMAIQ3.png?v=1774258502&width=960",
   ],
   "the night was mine": [
-    "https://cdn.shopify.com/s/files/1/0268/0098/0048/files/IG-38.png?v=1780999771",
+    "https://cdn.shopify.com/s/files/1/0268/0098/0048/files/IG-38.png?v=1780999771&width=960",
   ],
 };
 
