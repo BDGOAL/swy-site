@@ -79,6 +79,19 @@ const AMBIENT_MOTES = [
   { id: 8, left: "94%", top: "44%", size: 2.2, dx: "-16px", dur: "8.6s", delay: "0.4s", alpha: 0.28 },
 ] as const;
 
+const CHAPTER_WORDS = [
+  "ONE",
+  "TWO",
+  "THREE",
+  "FOUR",
+  "FIVE",
+  "SIX",
+  "SEVEN",
+  "EIGHT",
+] as const;
+
+const CHAPTER_ZH = ["一", "二", "三", "四", "五", "六", "七", "八"] as const;
+
 function shuffleProducts(source: readonly Product[]): Product[] {
   const arr = [...source];
   for (let i = arr.length - 1; i > 0; i--) {
@@ -281,14 +294,12 @@ export function DriftShoreGame() {
     timersRef.current = [];
   }, []);
 
-  // Preload shoreline + bottle glass + authentic deckled parchment + rolled paper endcaps
+  // Preload shoreline + bottle glass + authentic uncoated book paper leaf
   useEffect(() => {
     const assets = [
       "/shore/drift-shore-35mm.webp",
       "/shore/drift-bottle-glass.webp",
-      "/shore/parchment-texture.webp",
-      "/shore/parchment-roll-top.webp",
-      "/shore/parchment-roll-bottom.webp",
+      "/shore/book-paper-texture.webp",
     ];
     assets.forEach((src) => {
       const img = new Image();
@@ -529,6 +540,8 @@ export function DriftShoreGame() {
 
     return {
       code: SHORE_HOTSPOTS[pickedSpotIdx]?.code ?? "01",
+      chapterWord: CHAPTER_WORDS[pickedSpotIdx] ?? "ONE",
+      chapterZh: CHAPTER_ZH[pickedSpotIdx] ?? "一",
       descriptor,
       family,
       notesList,
@@ -1224,47 +1237,41 @@ export function DriftShoreGame() {
                 </div>
               ) : pickedProduct && activeDetails ? (
                 /* ==============================================================
-                   Stage 2: Authentic Full-Length Physical Antique Parchment Scroll
-                   The ENTIRE parchment (top paper roll + deckled torn-edge body
-                   + full story + bottom paper roll) scrolls naturally together!
+                   Stage 2: Classic Literary Book Leaf / Archival Cotton Letter
+                   Inspired by fine hardcover novel typography:
+                     — CHAPTER ONE —
+                     Italic Serif Title
+                     Uncoated warm cream paper with window-light falloff
+                   The ENTIRE book leaf scrolls naturally as one continuous page!
                    ============================================================== */
-                <div className="swy-parchment-stage mx-auto w-full max-w-[690px]">
+                <div className="swy-parchment-stage mx-auto w-full max-w-[660px]">
                   <motion.div
-                    key={`scroll-${pickedProduct.id}-${pickedSpotIdx}`}
+                    key={`leaf-${pickedProduct.id}-${pickedSpotIdx}`}
                     initial={
                       reduce
                         ? { opacity: 1 }
                         : {
-                            opacity: 0.88,
-                            rotateX: 9,
-                            scaleX: 0.91,
-                            y: 12,
+                            opacity: 0.84,
+                            rotateX: 7,
+                            rotateY: -2,
+                            scale: 0.95,
+                            y: 18,
                           }
                     }
-                    animate={{ opacity: 1, rotateX: 0, scaleX: 1, y: 0 }}
+                    animate={{
+                      opacity: 1,
+                      rotateX: 0,
+                      rotateY: 0,
+                      scale: 1,
+                      y: 0,
+                    }}
                     transition={{
-                      duration: reduce ? 0 : 0.72,
+                      duration: reduce ? 0 : 0.78,
                       ease: [0.22, 1, 0.36, 1],
                     }}
-                    style={{ transformOrigin: "50% 8%" }}
+                    style={{ transformOrigin: "50% 10%" }}
                     className="relative flex w-full flex-col"
                   >
-                    {/* Physical Rolled Antique Parchment Top Cap (real rag-paper cylinder texture) */}
-                    <div
-                      className="relative z-20 -mx-2 sm:-mx-5"
-                      aria-hidden="true"
-                    >
-                      <img
-                        src="/shore/parchment-roll-top.webp"
-                        alt=""
-                        width={1100}
-                        height={96}
-                        draggable={false}
-                        className="swy-parchment-roll-img"
-                      />
-                    </div>
-
-                    {/* Full-Length Deckled Rag Parchment Sheet — unrolls vertically with zero internal box cutoff */}
                     <motion.div
                       ref={parchmentFrameRef}
                       onPointerMove={handleParchmentPointerMove}
@@ -1275,99 +1282,74 @@ export function DriftShoreGame() {
                       initial={
                         reduce
                           ? false
-                          : { clipPath: "inset(0% 0% 92% 0%)" }
+                          : { clipPath: "inset(0% 0% 90% 0%)" }
                       }
                       animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
                       transition={{
-                        duration: reduce ? 0 : 1.05,
+                        duration: reduce ? 0 : 1.0,
                         ease: [0.22, 1, 0.36, 1],
                       }}
-                      className="swy-parchment-frame swy-parchment-sheet relative z-10 -my-5 px-8 py-14 sm:-my-7 sm:px-16 sm:py-20 md:px-20"
+                      className="swy-parchment-frame swy-book-leaf relative z-10 px-8 py-16 sm:px-16 sm:py-24 md:px-20 md:py-26"
                       aria-label={
                         isEn
-                          ? `Drifting parchment letter for ${pickedProduct.name}`
-                          : `${pickedProduct.name} 的漂流瓶羊皮紙故事`
+                          ? `Bottle letter chapter for ${pickedProduct.name}`
+                          : `${pickedProduct.name} 的瓶中物語書頁`
                       }
                     >
-                      {/* Warm candlelight glare reacting softly to cursor */}
+                      {/* Natural window-light sheen reacting softly to cursor */}
                       <div
                         className="swy-parchment-candle-glare"
                         aria-hidden="true"
                       />
 
-                      <article className="relative z-10 mx-auto max-w-[29rem]">
-                        {/* Staggered Poetic Letterhead — Ink Bloom Title + Sweeping Subtitle */}
-                        <div className="text-center">
+                      <article className="relative z-10 mx-auto max-w-[28.5rem]">
+                        {/* Classic Book Chapter Header: — CHAPTER FIVE — / Italic Serif Title */}
+                        <header className="text-center">
                           <InkBleedBlock
                             as="p"
                             scrollRootRef={modalScrollRef}
                             initialDelayMs={180}
                             instant={revealAllInk}
                             reduce={reduce}
-                            className="text-[10.5px] uppercase tracking-[0.34em] text-[#664F37] swy-tnum"
-                            style={{ fontFamily: "var(--font-sans)" }}
+                            className="text-[11px] uppercase tracking-[0.28em] text-[#3A332C]"
+                            style={{ fontFamily: "var(--font-serif)" }}
                           >
                             {isEn
-                              ? `NO. ${activeDetails.code}`
-                              : `NO. ${activeDetails.code} · 瓶中手札`}
+                              ? `— CHAPTER ${activeDetails.chapterWord} —`
+                              : `— CHAPTER ${activeDetails.chapterWord} · 第${activeDetails.chapterZh}章 —`}
                           </InkBleedBlock>
 
                           <InkBleedBlock
                             as="h3"
                             variant="title"
                             scrollRootRef={modalScrollRef}
-                            initialDelayMs={320}
+                            initialDelayMs={330}
                             instant={revealAllInk}
                             reduce={reduce}
-                            className="mt-4 text-[1.95rem] font-normal leading-[1.22] tracking-[0.03em] text-[#1A1109] text-balance sm:text-[2.45rem]"
+                            className="mt-5 text-[2.1rem] font-normal italic leading-[1.18] tracking-[0.015em] text-[#151311] text-balance sm:text-[2.65rem]"
                             style={{ fontFamily: "var(--font-serif)" }}
                           >
                             {productName(pickedProduct, locale)}
                           </InkBleedBlock>
 
-                          {activeDetails.family ? (
-                            <InkBleedBlock
-                              as="p"
-                              scrollRootRef={modalScrollRef}
-                              initialDelayMs={500}
-                              instant={revealAllInk}
-                              reduce={reduce}
-                              className="mt-2.5 text-[11px] tracking-[0.2em] text-[#644D36]"
-                              style={{ fontFamily: "var(--font-sans)" }}
-                            >
-                              {activeDetails.family}
-                            </InkBleedBlock>
-                          ) : null}
-
                           {activeDetails.descriptor ? (
                             <InkBleedBlock
                               as="p"
                               scrollRootRef={modalScrollRef}
-                              initialDelayMs={650}
+                              initialDelayMs={520}
                               instant={revealAllInk}
                               reduce={reduce}
-                              className="mx-auto mt-7 max-w-[24rem] text-[0.96rem] italic leading-[1.9] text-[#352617] text-pretty sm:text-[1.02rem]"
+                              className="mx-auto mt-5 max-w-[23rem] text-[0.94rem] italic leading-[1.85] text-[#4A4138] text-pretty"
                               style={{ fontFamily: "var(--font-serif)" }}
                             >
                               「{activeDetails.descriptor}」
                             </InkBleedBlock>
                           ) : null}
+                        </header>
 
-                          <InkBleedBlock
-                            as="p"
-                            scrollRootRef={modalScrollRef}
-                            initialDelayMs={800}
-                            instant={revealAllInk}
-                            reduce={reduce}
-                            className="mt-8 select-none text-[12px] tracking-[0.55em] text-[#6E563D]/70"
-                          >
-                            · · ·
-                          </InkBleedBlock>
-                        </div>
-
-                        {/* Full Story Lead Intro — Directional Capillary Ink Sweep */}
+                        {/* Opening Story Section (first paragraph flush-left like a true printed novel, subsequent paragraphs indented) */}
                         <div
-                          className="mt-9 space-y-6 text-[15.5px] leading-[2.12] tracking-[0.02em] text-[#1C130B] sm:text-[16px]"
+                          className="mt-12 space-y-4 text-justify text-[15.5px] leading-[2.02] tracking-[0.015em] text-[#181512] sm:mt-14 sm:text-[16px]"
                           style={{ fontFamily: "var(--font-serif)" }}
                         >
                           {activeDetails.introParagraphs.map(
@@ -1376,11 +1358,17 @@ export function DriftShoreGame() {
                                 key={`${pickedProduct.id}-intro-${idx}`}
                                 scrollRootRef={modalScrollRef}
                                 initialDelayMs={
-                                  idx < 4 ? 920 + idx * 310 : undefined
+                                  idx < 4 ? 760 + idx * 290 : undefined
                                 }
                                 instant={revealAllInk}
                                 reduce={reduce}
-                                className="text-pretty"
+                                className={`text-pretty ${
+                                  idx > 0
+                                    ? isEn
+                                      ? "swy-book-indent-en"
+                                      : "swy-book-indent-zh"
+                                    : ""
+                                }`}
                               >
                                 {paragraph}
                               </InkBleedBlock>
@@ -1388,32 +1376,29 @@ export function DriftShoreGame() {
                           )}
                         </div>
 
-                        {/* Quiet breathing break between intro and full letter body */}
+                        {/* Literary dinkus (* * *) separating prologue and main chapter body */}
                         {activeDetails.introParagraphs.length > 0 &&
                         activeDetails.bodyParagraphs.length > 0 ? (
                           <InkBleedBlock
-                            as="div"
+                            as="p"
                             scrollRootRef={modalScrollRef}
                             initialDelayMs={
                               activeDetails.introParagraphs.length <= 3
-                                ? 920 +
-                                  activeDetails.introParagraphs.length * 310
+                                ? 760 +
+                                  activeDetails.introParagraphs.length * 290
                                 : undefined
                             }
                             instant={revealAllInk}
                             reduce={reduce}
-                            className="my-8 flex items-center justify-center"
+                            className="my-8 select-none text-center text-[11px] tracking-[0.75em] text-[#5B5146]/70"
                           >
-                            <span
-                              className="block h-px w-8 bg-[#4E3924]/35"
-                              aria-hidden="true"
-                            />
+                            * * *
                           </InkBleedBlock>
                         ) : null}
 
-                        {/* Complete Full Story Body (100% preserved, directional ink-bleed as whole scroll moves) */}
+                        {/* Complete Full Story Body (100% preserved, classic literary indentation + letterpress ink bleed) */}
                         <div
-                          className="space-y-6 text-[15px] leading-[2.15] tracking-[0.02em] text-[#2B1F14] sm:text-[15.5px]"
+                          className="space-y-4 text-justify text-[15px] leading-[2.04] tracking-[0.015em] text-[#221E1A] sm:text-[15.5px]"
                           style={{ fontFamily: "var(--font-serif)" }}
                         >
                           {activeDetails.bodyParagraphs.map(
@@ -1434,15 +1419,21 @@ export function DriftShoreGame() {
                                   scrollRootRef={modalScrollRef}
                                   initialDelayMs={
                                     globalIdx < 4
-                                      ? 920 + globalIdx * 310
+                                      ? 760 + globalIdx * 290
                                       : undefined
                                   }
                                   instant={revealAllInk}
                                   reduce={reduce}
                                   className={
                                     isPoeticClosingLine
-                                      ? "pt-2 text-[#1A1109] text-pretty"
-                                      : "text-pretty"
+                                      ? "pt-2 text-left text-[#151311] text-pretty"
+                                      : `text-pretty ${
+                                          bIdx > 0
+                                            ? isEn
+                                              ? "swy-book-indent-en"
+                                              : "swy-book-indent-zh"
+                                            : ""
+                                        }`
                                   }
                                 >
                                   {paragraph}
@@ -1452,40 +1443,46 @@ export function DriftShoreGame() {
                           )}
                         </div>
 
-                        {/* Letter Signature & Single Primary Action */}
+                        {/* Book Colophon Signature & Single Primary Action */}
                         <InkBleedBlock
                           as="div"
                           scrollRootRef={modalScrollRef}
                           instant={revealAllInk}
                           reduce={reduce}
-                          className="mt-14 pt-4"
+                          className="mt-14 pt-6"
                         >
-                          <div className="text-right">
+                          <div className="border-t border-[#1A1714]/12 pt-6 text-right">
                             <p
-                              className="text-[12.5px] tracking-[0.18em] text-[#322316]"
+                              className="text-[12.5px] italic tracking-[0.14em] text-[#2B2520]"
                               style={{ fontFamily: "var(--font-serif)" }}
                             >
                               — SWY · {isEn ? "Tidal Archive" : "潮汐檔案"}
                             </p>
 
-                            {activeDetails.notesList.length > 0 ? (
+                            {activeDetails.family ||
+                            activeDetails.notesList.length > 0 ? (
                               <p
-                                className="mt-2.5 text-[11px] leading-[1.7] tracking-[0.1em] text-[#5F4933]"
+                                className="mt-2 text-[11px] leading-[1.7] tracking-[0.09em] text-[#5F554A]"
                                 style={{ fontFamily: "var(--font-sans)" }}
                               >
-                                {activeDetails.notesList.join(" · ")}
+                                {[
+                                  activeDetails.family,
+                                  activeDetails.notesList.join(" · "),
+                                ]
+                                  .filter(Boolean)
+                                  .join("  —  ")}
                               </p>
                             ) : null}
                           </div>
 
-                          <div className="mt-11 flex flex-col items-center gap-4 pb-2">
+                          <div className="mt-11 flex flex-col items-center gap-4">
                             <LocalizedLink
                               to={ROUTES.product(pickedProduct.id)}
                               onClick={(e) => {
                                 e.stopPropagation();
                                 handleCloseModal();
                               }}
-                              className="swy-story-cta inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 border border-[#241A11] bg-[#241A11] px-8 py-3 text-[11px] font-medium uppercase tracking-[0.24em] text-[#F3E7D3] shadow-[0_10px_24px_rgba(36,26,17,0.28)] hover:bg-[#160F09] sm:w-auto sm:min-w-[230px]"
+                              className="swy-story-cta inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 border border-[#191613] bg-[#191613] px-8 py-3 text-[11px] font-medium uppercase tracking-[0.24em] text-[#F2ECE2] shadow-[0_10px_24px_rgba(25,22,19,0.24)] hover:bg-[#0D0B0A] sm:w-auto sm:min-w-[230px]"
                               style={{ fontFamily: "var(--font-sans)" }}
                             >
                               <span>
@@ -1505,35 +1502,29 @@ export function DriftShoreGame() {
                                 e.stopPropagation();
                                 handleBackToShore();
                               }}
-                              className="inline-flex min-h-[42px] cursor-pointer items-center justify-center px-4 py-2 text-[10.5px] tracking-[0.2em] text-[#543F2C] underline decoration-[#4A3622]/40 underline-offset-[6px] transition-[color,text-decoration-color,transform] duration-150 ease-out hover:text-[#1A1109] hover:decoration-[#1A1109] active:scale-[0.96]"
+                              className="inline-flex min-h-[42px] cursor-pointer items-center justify-center px-4 py-2 text-[10.5px] tracking-[0.2em] text-[#554B41] underline decoration-[#191613]/30 underline-offset-[6px] transition-[color,text-decoration-color,transform] duration-150 ease-out hover:text-[#151311] hover:decoration-[#151311] active:scale-[0.96]"
                               style={{ fontFamily: "var(--font-sans)" }}
                             >
                               {isEn
-                                ? "Roll back & pick another"
-                                : "捲回瓶中，再拾一支"}
+                                ? "Close this page & pick another"
+                                : "合上這一頁，再拾一支"}
                             </button>
                           </div>
+
+                          {/* Quiet classic book page folio number */}
+                          <p
+                            className="mt-10 select-none text-center text-[11px] tracking-[0.22em] text-[#6E6459]/75 swy-tnum"
+                            style={{ fontFamily: "var(--font-serif)" }}
+                            aria-hidden="true"
+                          >
+                            {activeDetails.code}
+                          </p>
                         </InkBleedBlock>
                       </article>
                     </motion.div>
-
-                    {/* Physical Rolled Antique Parchment Bottom Cap (scrolls naturally at the end of the letter) */}
-                    <div
-                      className="relative z-20 -mx-2 sm:-mx-5"
-                      aria-hidden="true"
-                    >
-                      <img
-                        src="/shore/parchment-roll-bottom.webp"
-                        alt=""
-                        width={1100}
-                        height={96}
-                        draggable={false}
-                        className="swy-parchment-roll-img"
-                      />
-                    </div>
                   </motion.div>
 
-                  {/* Floating subtle scroll hint at viewport bottom — disappears as soon as reader begins scrolling the parchment */}
+                  {/* Floating subtle scroll hint at viewport bottom — disappears once reader starts scrolling */}
                   <AnimatePresence>
                     {showScrollCue ? (
                       <motion.div
@@ -1549,8 +1540,8 @@ export function DriftShoreGame() {
                           style={{ fontFamily: "var(--font-sans)" }}
                         >
                           {isEn
-                            ? "Scroll down to unroll the full letter ↓"
-                            : "向下捲動展開整卷信箋 ↓"}
+                            ? "Scroll down to read the full chapter ↓"
+                            : "向下捲讀完整章節 ↓"}
                         </span>
                       </motion.div>
                     ) : null}
