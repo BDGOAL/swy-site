@@ -841,14 +841,14 @@ export function NavigationArchive() {
                           <button
                             type="button"
                             onClick={handleOpenShoreFromNav}
-                            className="inline-flex min-h-[44px] cursor-pointer flex-col items-start justify-center text-left transition hover:text-[#F2F0ED]"
+                            className="swy-tap-clean inline-flex min-h-[48px] w-full cursor-pointer flex-col items-start justify-center text-left transition-[color,transform] duration-150 ease-out hover:text-[#F2F0ED] active:scale-[0.98]"
                             style={{ fontFamily: 'var(--font-sans)' }}
                           >
-                            <span className="text-[13px] tracking-[0.16em] text-[#F2F0ED]/88">
+                            <span className="text-[13px] tracking-[0.16em] text-[#F2F0ED]/90">
                               {locale === 'en' ? 'Pick a Drift Bottle' : '拾起漂流瓶'}
                             </span>
                             <span className="mt-0.5 text-[11px] tracking-[0.06em] text-[#F2F0ED]/45">
-                              {locale === 'en' ? 'The Shore · Unseal a letter' : '潮退之後 · 展讀瓶中信箋'}
+                              {locale === 'en' ? 'The Shore · Open a chapter' : '潮退之後 · 展讀瓶中物語'}
                             </span>
                           </button>
                         </div>

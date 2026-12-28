@@ -298,17 +298,24 @@ html.swy-theme-switching *::after {
 /* Subtle underlying second cotton sheet peeking at a slight natural angle behind the main leaf */
 .swy-book-leaf-underlay {
   position: absolute;
-  inset: 5px -4px -7px 7px;
+  inset: 4px -2px -5px 4px;
   background-color: #d6cab7;
   background-image: url("/shore/book-paper-texture.webp");
   background-size: 100% auto;
   background-repeat: repeat-y;
   clip-path: url(#swy-paper-shape-under);
-  transform: rotate(0.55deg);
+  transform: rotate(0.35deg);
   opacity: 0.78;
   filter: brightness(0.86) contrast(1.04);
   pointer-events: none;
   z-index: 1;
+}
+
+@media (min-width: 640px) {
+  .swy-book-leaf-underlay {
+    inset: 5px -4px -7px 7px;
+    transform: rotate(0.55deg);
+  }
 }
 
 .swy-book-leaf {
@@ -415,11 +422,17 @@ html.swy-theme-switching *::after {
   text-indent: 1.55em;
 }
 
-/* Modal overlay scroller (scrolls the entire physical book leaf together) */
+/* Modal overlay scroller (scrolls the entire physical book leaf together with native iOS momentum) */
 .swy-modal-scroller {
   overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   scrollbar-width: thin;
   scrollbar-color: rgba(242, 240, 237, 0.22) transparent;
+}
+
+.swy-tap-clean {
+  -webkit-tap-highlight-color: transparent;
 }
 
 .swy-modal-scroller::-webkit-scrollbar {

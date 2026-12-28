@@ -298,7 +298,9 @@ export function DriftShoreGame() {
         : null;
 
     const prevOverflow = document.body.style.overflow;
+    const prevOverscroll = document.documentElement.style.overscrollBehavior;
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overscrollBehavior = "none";
 
     const focusTimer = window.setTimeout(() => {
       dialogRef.current?.focus({ preventScroll: true });
@@ -315,6 +317,7 @@ export function DriftShoreGame() {
     return () => {
       window.clearTimeout(focusTimer);
       document.body.style.overflow = prevOverflow;
+      document.documentElement.style.overscrollBehavior = prevOverscroll;
       window.removeEventListener("keydown", onKeyDown);
       previousFocusRef.current?.focus?.({ preventScroll: true });
     };
@@ -444,18 +447,20 @@ export function DriftShoreGame() {
     let waitMs: number;
     if (revealedOrder === -1) {
       // Initial breathing pause right as the 160gsm cotton paper develops into view
-      waitMs = 420;
-    } else if (revealedOrder <= 2) {
-      // Deliberate poetic cadence for Chapter -> Italic Title -> Epigraph
-      waitMs = 580;
-    } else if (backlog >= 5) {
-      // Flowing top-to-bottom catch-up when reader scrolls far ahead (still 100% strictly ordered)
-      waitMs = 130;
-    } else if (backlog >= 3) {
-      waitMs = 260;
+      waitMs = 380;
+    } else if (revealedOrder <= 2 && backlog <= 3) {
+      // Deliberate poetic cadence for Chapter -> Italic Title -> Epigraph when reading from top
+      waitMs = 520;
+    } else if (backlog >= 8) {
+      // Crisp top-to-bottom waterfall catch-up when a mobile reader flick-scrolls fast (still 100% strictly ordered)
+      waitMs = 45;
+    } else if (backlog >= 4) {
+      waitMs = 90;
+    } else if (backlog >= 2) {
+      waitMs = 190;
     } else {
       // Unhurried literary reading cadence paragraph-by-paragraph
-      waitMs = 540;
+      waitMs = 460;
     }
 
     const timer = window.setTimeout(() => {
@@ -554,6 +559,19 @@ export function DriftShoreGame() {
     setTideMapping((prev) => shuffleProducts(prev));
   }, [clearAllTimers, resetShoreHover]);
 
+  const handlePickRandomBottle = useCallback(() => {
+    if (phase !== "shore") return;
+    const undiscovered = SHORE_HOTSPOTS.map((_, idx) => idx).filter(
+      (idx) => !discoveredSpots.includes(idx)
+    );
+    const pool =
+      undiscovered.length > 0
+        ? undiscovered
+        : SHORE_HOTSPOTS.map((_, idx) => idx);
+    const chosen = pool[Math.floor(Math.random() * pool.length)] ?? 0;
+    handlePickBottle(chosen);
+  }, [phase, discoveredSpots, handlePickBottle]);
+
   const isTransitioning =
     phase === "approach" || phase === "prelude" || phase === "preludeFade";
   const isUnfurled =
@@ -611,18 +629,18 @@ export function DriftShoreGame() {
 
           {/* Full-scroll centering stage */}
           <div
-            className={`relative z-10 flex min-h-full w-full justify-center px-3 sm:px-6 md:px-8 ${
+            className={`relative z-10 flex min-h-full w-full justify-center px-2.5 sm:px-6 md:px-8 ${
               isUnfurled
-                ? "items-start pb-20 pt-3 sm:pb-28 sm:pt-5"
+                ? "items-start pb-20 pt-2.5 sm:pb-28 sm:pt-5"
                 : "items-center py-4 sm:py-8"
             }`}
             style={{
               paddingTop: isUnfurled
-                ? "max(0.75rem, env(safe-area-inset-top, 0px))"
+                ? "max(0.625rem, env(safe-area-inset-top, 0px))"
                 : "max(1rem, env(safe-area-inset-top, 0px))",
               paddingBottom: isUnfurled
-                ? "max(5rem, env(safe-area-inset-bottom, 0px))"
-                : "max(1rem, env(safe-area-inset-bottom, 0px))",
+                ? "max(5.5rem, env(safe-area-inset-bottom, 0px))"
+                : "max(1.25rem, env(safe-area-inset-bottom, 0px))",
             }}
             onMouseDown={(e) => {
               if (e.target === e.currentTarget) handleCloseModal();
@@ -670,8 +688,8 @@ export function DriftShoreGame() {
                 transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                 className={
                   isUnfurled
-                    ? "sticky top-0 z-30 -mx-2 mb-5 flex items-center justify-between gap-4 bg-gradient-to-b from-[#050609]/92 via-[#050609]/72 to-transparent px-2 pb-4 pt-2 backdrop-blur-[2px]"
-                    : `mb-3 flex items-start justify-between gap-4 sm:mb-4 ${
+                    ? "sticky top-0 z-30 -mx-2 mb-3 flex items-center justify-between gap-3 bg-gradient-to-b from-[#050609]/92 via-[#050609]/76 to-transparent px-2 pb-2.5 pt-1.5 backdrop-blur-[2px] sm:mb-5 sm:gap-4 sm:pb-4 sm:pt-2"
+                    : `mb-3 flex items-start justify-between gap-3 sm:mb-4 sm:gap-4 ${
                         isTransitioning ? "pointer-events-none" : ""
                       }`
                 }
@@ -686,7 +704,7 @@ export function DriftShoreGame() {
                     </p>
                     <h2
                       id="drift-shore-heading"
-                      className="mt-1.5 text-[1.25rem] font-normal leading-[1.3] tracking-[0.02em] text-[#F2F0ED] sm:text-[1.55rem]"
+                      className="mt-1 text-[1.18rem] font-normal leading-[1.3] tracking-[0.02em] text-[#F2F0ED] text-balance sm:mt-1.5 sm:text-[1.55rem]"
                       style={{ fontFamily: "var(--font-sans)" }}
                     >
                       {isEn
@@ -695,7 +713,7 @@ export function DriftShoreGame() {
                     </h2>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-3 sm:gap-4">
                     <h2 id="drift-shore-heading" className="sr-only">
                       {pickedProduct
                         ? `${productName(pickedProduct, locale)} — ${
@@ -708,7 +726,7 @@ export function DriftShoreGame() {
                     <button
                       type="button"
                       onClick={handleBackToShore}
-                      className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 text-[10.5px] uppercase tracking-[0.22em] text-[#F2F0ED]/72 transition-[color,transform] duration-150 ease-out hover:text-[#F2F0ED] active:scale-[0.96] focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-white/70"
+                      className="swy-tap-clean inline-flex min-h-[44px] cursor-pointer items-center gap-2 pr-2 text-[10.5px] uppercase tracking-[0.22em] text-[#F2F0ED]/78 transition-[color,transform] duration-150 ease-out hover:text-[#F2F0ED] active:scale-[0.96] focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-white/70"
                       style={{ fontFamily: "var(--font-sans)" }}
                     >
                       <span aria-hidden="true">←</span>
@@ -723,7 +741,7 @@ export function DriftShoreGame() {
                   aria-label={
                     isEn ? "Close drift bottle popup" : "關閉漂流瓶彈窗"
                   }
-                  className="inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 border border-white/15 bg-[#0A0C11]/75 px-3 text-[10px] uppercase tracking-[0.2em] text-[#F2F0ED]/82 backdrop-blur-sm transition-[background-color,border-color,color,transform] duration-150 ease-out hover:border-white/35 hover:bg-white/[0.12] hover:text-[#F2F0ED] active:scale-[0.96] focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-white/80"
+                  className="swy-tap-clean inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 border border-white/15 bg-[#0A0C11]/75 px-3 text-[10px] uppercase tracking-[0.2em] text-[#F2F0ED]/82 backdrop-blur-sm transition-[background-color,border-color,color,transform] duration-150 ease-out hover:border-white/35 hover:bg-white/[0.12] hover:text-[#F2F0ED] active:scale-[0.96] focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-white/80"
                   style={{ fontFamily: "var(--font-sans)" }}
                 >
                   <span className="hidden sm:inline">
@@ -850,14 +868,14 @@ export function DriftShoreGame() {
                                       ? `Pick up bottle ${spot.code} from the shore`
                                       : `拾起岸邊第 ${spot.code} 支漂流瓶`
                                   }
-                                  className="group absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer bg-transparent p-0 focus-visible:outline-1 focus-visible:outline-white/70"
+                                  className="swy-tap-clean group absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer bg-transparent p-0 focus-visible:outline-1 focus-visible:outline-white/70"
                                   style={{
                                     left: `${spot.x}%`,
                                     top: `${spot.y}%`,
                                     width: `${spot.w}%`,
                                     height: `${spot.h}%`,
-                                    minWidth: "44px",
-                                    minHeight: "44px",
+                                    minWidth: "34px",
+                                    minHeight: "34px",
                                     zIndex: isHovered ? 30 : 15,
                                   }}
                                 >
@@ -958,12 +976,18 @@ export function DriftShoreGame() {
                                   : `— CHAPTER ${activeDetails.chapterWord} · 第${activeDetails.chapterZh}章 —`}
                               </p>
                               <p
-                                className="mt-4 text-[1.05rem] font-normal italic tracking-[0.06em] text-[#F2EFE9]/90 sm:text-[1.22rem]"
+                                className="mt-3.5 max-w-[19rem] text-[1rem] font-normal italic leading-[1.7] tracking-[0.05em] text-[#F2EFE9]/90 text-balance sm:mt-4 sm:max-w-none sm:text-[1.22rem]"
                                 style={{ fontFamily: "var(--font-serif)" }}
                               >
-                                {isEn
-                                  ? "Unsealing a memory left along the tide."
-                                  : "你拾起了潮線邊，一頁尚未寄出的記憶。"}
+                                {isEn ? (
+                                  "Unsealing a memory left along the tide."
+                                ) : (
+                                  <>
+                                    你拾起了潮線邊，
+                                    <br className="sm:hidden" />
+                                    一頁尚未寄出的記憶。
+                                  </>
+                                )}
                               </p>
                             </motion.div>
                           ) : null}
@@ -972,11 +996,91 @@ export function DriftShoreGame() {
                     </div>
                   </div>
 
-                  {/* Quiet shoreline footer — dissolves cleanly away during cinema cut */}
+                  {/* Mobile-first one-handed monochrome bottle index (zero overlap, pure branding) */}
                   <motion.div
                     animate={{ opacity: isTransitioning ? 0 : 1 }}
                     transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                    className={`mt-3.5 flex flex-col items-start justify-between gap-2 text-[11px] tracking-[0.14em] text-[#F2F0ED]/52 sm:flex-row sm:items-center swy-tnum ${
+                    className={`mt-4 flex flex-col gap-3 sm:hidden ${
+                      isTransitioning ? "pointer-events-none" : ""
+                    }`}
+                    style={{ fontFamily: "var(--font-sans)" }}
+                  >
+                    <div className="flex items-center justify-between text-[11px] tracking-[0.14em] text-[#F2F0ED]/56 swy-tnum">
+                      <span>
+                        {isEn
+                          ? "Tap a bottle above or pick by number"
+                          : "點選岸邊玻璃瓶，或直接以編號拾起"}
+                      </span>
+                      {discoveredSpots.length > 0 ? (
+                        <span className="shrink-0 text-[#F2F0ED]/45">
+                          {discoveredSpots.length} / {SHORE_HOTSPOTS.length}
+                        </span>
+                      ) : null}
+                    </div>
+
+                    <div
+                      className="grid grid-cols-4 gap-2"
+                      role="group"
+                      aria-label={
+                        isEn
+                          ? "Bottle index along the shore"
+                          : "岸邊漂流瓶編號選取"
+                      }
+                    >
+                      {SHORE_HOTSPOTS.map((spot, idx) => {
+                        const isDiscovered = discoveredSpots.includes(idx);
+                        return (
+                          <button
+                            key={`mobile-bottle-${spot.code}`}
+                            type="button"
+                            onClick={() => handlePickBottle(idx)}
+                            aria-label={
+                              isEn
+                                ? `Pick up bottle ${spot.code}`
+                                : `拾起編號 ${spot.code} 漂流瓶`
+                            }
+                            className={`swy-tap-clean relative flex min-h-[44px] cursor-pointer items-center justify-center border text-[12px] tracking-[0.22em] transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.96] focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-white/75 swy-tnum ${
+                              isDiscovered
+                                ? "border-white/25 bg-white/[0.08] text-[#F2F0ED]/92"
+                                : "border-white/14 bg-white/[0.025] text-[#F2F0ED]/74 active:border-white/35 active:bg-white/[0.1]"
+                            }`}
+                          >
+                            <span>{spot.code}</span>
+                            {isDiscovered ? (
+                              <span
+                                className="absolute right-1.5 top-1.5 h-1 w-1 rounded-full bg-[#F2F0ED]/65"
+                                aria-hidden="true"
+                              />
+                            ) : null}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="grid grid-cols-[1fr_auto] gap-2 pt-0.5">
+                      <button
+                        type="button"
+                        onClick={handlePickRandomBottle}
+                        className="swy-tap-clean inline-flex min-h-[44px] cursor-pointer items-center justify-center border border-white/24 bg-[#F2F0ED]/[0.08] px-4 text-[11px] tracking-[0.2em] text-[#F2F0ED]/92 transition-[background-color,border-color,transform] duration-150 ease-out active:scale-[0.97] active:bg-[#F2F0ED]/[0.15] focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-white/75"
+                      >
+                        {isEn ? "Let the tide choose" : "隨潮汐拾起一支"}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleNewTide}
+                        className="swy-tap-clean inline-flex min-h-[44px] cursor-pointer items-center justify-center border border-white/14 bg-transparent px-4 text-[11px] uppercase tracking-[0.18em] text-[#F2F0ED]/68 transition-[border-color,color,transform] duration-150 ease-out active:scale-[0.96] active:border-white/30 active:text-[#F2F0ED] focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-white/75"
+                      >
+                        {isEn ? "New tide" : "重新漲潮"}
+                      </button>
+                    </div>
+                  </motion.div>
+
+                  {/* Quiet desktop shoreline footer — dissolves cleanly away during cinema cut */}
+                  <motion.div
+                    animate={{ opacity: isTransitioning ? 0 : 1 }}
+                    transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                    className={`mt-3.5 hidden items-center justify-between gap-2 text-[11px] tracking-[0.14em] text-[#F2F0ED]/52 sm:flex swy-tnum ${
                       isTransitioning ? "pointer-events-none" : ""
                     }`}
                     style={{ fontFamily: "var(--font-sans)" }}
@@ -997,7 +1101,7 @@ export function DriftShoreGame() {
                       <button
                         type="button"
                         onClick={handleNewTide}
-                        className="cursor-pointer border-b border-transparent pb-0.5 uppercase tracking-[0.2em] text-[#F2F0ED]/72 transition-[color,border-color,transform] duration-150 ease-out hover:border-[#F2F0ED]/60 hover:text-[#F2F0ED] active:scale-[0.96] focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-white/70"
+                        className="swy-tap-clean cursor-pointer border-b border-transparent pb-0.5 uppercase tracking-[0.2em] text-[#F2F0ED]/72 transition-[color,border-color,transform] duration-150 ease-out hover:border-[#F2F0ED]/60 hover:text-[#F2F0ED] active:scale-[0.96] focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-white/70"
                       >
                         {isEn ? "New tide" : "重新漲潮"}
                       </button>
@@ -1066,7 +1170,7 @@ export function DriftShoreGame() {
                       onClick={() => {
                         if (!revealAllInk) setRevealAllInk(true);
                       }}
-                      className="swy-parchment-frame swy-book-leaf relative z-10 overflow-hidden px-9 py-16 sm:px-18 sm:py-24 md:px-22 md:py-26"
+                      className="swy-parchment-frame swy-book-leaf relative z-10 overflow-hidden px-6 py-12 sm:px-18 sm:py-24 md:px-22 md:py-26"
                       aria-label={
                         isEn
                           ? `Bottle letter chapter for ${pickedProduct.name}`
@@ -1097,7 +1201,7 @@ export function DriftShoreGame() {
                             registerRef={registerBlockRef}
                             instant={revealAllInk}
                             reduce={reduce}
-                            className="text-[11px] uppercase tracking-[0.28em] text-[#3A332C]"
+                            className="text-[10.5px] uppercase tracking-[0.26em] text-[#3A332C] sm:text-[11px] sm:tracking-[0.28em]"
                             style={{ fontFamily: "var(--font-serif)" }}
                           >
                             {isEn
@@ -1113,7 +1217,7 @@ export function DriftShoreGame() {
                             registerRef={registerBlockRef}
                             instant={revealAllInk}
                             reduce={reduce}
-                            className="mt-5 text-[2.1rem] font-normal italic leading-[1.18] tracking-[0.015em] text-[#151311] text-balance sm:text-[2.65rem]"
+                            className="mt-4 text-[1.82rem] font-normal italic leading-[1.2] tracking-[0.015em] text-[#151311] text-balance sm:mt-5 sm:text-[2.65rem] sm:leading-[1.18]"
                             style={{ fontFamily: "var(--font-serif)" }}
                           >
                             {productName(pickedProduct, locale)}
@@ -1128,7 +1232,7 @@ export function DriftShoreGame() {
                               registerRef={registerBlockRef}
                               instant={revealAllInk}
                               reduce={reduce}
-                              className="mx-auto mt-5 max-w-[23rem] text-[0.94rem] italic leading-[1.85] text-[#4A4138] text-pretty"
+                              className="mx-auto mt-4 max-w-[21rem] text-[0.9rem] italic leading-[1.82] text-[#4A4138] text-pretty sm:mt-5 sm:max-w-[23rem] sm:text-[0.94rem] sm:leading-[1.85]"
                               style={{ fontFamily: "var(--font-serif)" }}
                             >
                               「{activeDetails.descriptor}」
@@ -1138,7 +1242,7 @@ export function DriftShoreGame() {
 
                         {/* Opening Story Section */}
                         <div
-                          className="mt-12 space-y-4 text-justify text-[15.5px] leading-[2.04] tracking-[0.015em] text-[#181512] sm:mt-14 sm:text-[16px]"
+                          className="mt-10 space-y-4 text-justify text-[15px] leading-[1.98] tracking-[0.015em] text-[#181512] sm:mt-14 sm:text-[16px] sm:leading-[2.04]"
                           style={{ fontFamily: "var(--font-serif)" }}
                         >
                           {activeDetails.introParagraphs.map(
@@ -1173,7 +1277,7 @@ export function DriftShoreGame() {
                             registerRef={registerBlockRef}
                             instant={revealAllInk}
                             reduce={reduce}
-                            className="my-8 select-none text-center text-[11px] tracking-[0.75em] text-[#5B5146]/70"
+                            className="my-7 select-none text-center text-[11px] tracking-[0.75em] text-[#5B5146]/70 sm:my-8"
                           >
                             * * *
                           </SequentialInkBlock>
@@ -1181,7 +1285,7 @@ export function DriftShoreGame() {
 
                         {/* Complete Full Story Body — guaranteed 100% sequential order */}
                         <div
-                          className="space-y-4 text-justify text-[15px] leading-[2.06] tracking-[0.015em] text-[#221E1A] sm:text-[15.5px]"
+                          className="space-y-4 text-justify text-[15px] leading-[2.0] tracking-[0.015em] text-[#221E1A] sm:text-[15.5px] sm:leading-[2.06]"
                           style={{ fontFamily: "var(--font-serif)" }}
                         >
                           {activeDetails.bodyParagraphs.map(
@@ -1240,14 +1344,14 @@ export function DriftShoreGame() {
                             </p>
                           </div>
 
-                          <div className="mt-11 flex flex-col items-center gap-4">
+                          <div className="mt-9 flex flex-col items-center gap-3.5 sm:mt-11 sm:gap-4">
                             <LocalizedLink
                               to={ROUTES.product(pickedProduct.id)}
                               onClick={(e) => {
                                 e.stopPropagation();
                                 handleCloseModal();
                               }}
-                              className="swy-story-cta inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 border border-[#191613] bg-[#191613] px-8 py-3 text-[11px] font-medium uppercase tracking-[0.24em] text-[#F2ECE2] shadow-[0_10px_24px_rgba(25,22,19,0.24)] hover:bg-[#0D0B0A] sm:w-auto sm:min-w-[230px]"
+                              className="swy-tap-clean swy-story-cta inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 border border-[#191613] bg-[#191613] px-8 py-3 text-[11px] font-medium uppercase tracking-[0.24em] text-[#F2ECE2] shadow-[0_10px_24px_rgba(25,22,19,0.24)] hover:bg-[#0D0B0A] sm:w-auto sm:min-w-[230px]"
                               style={{ fontFamily: "var(--font-sans)" }}
                             >
                               <span>
@@ -1267,7 +1371,7 @@ export function DriftShoreGame() {
                                 e.stopPropagation();
                                 handleBackToShore();
                               }}
-                              className="inline-flex min-h-[42px] cursor-pointer items-center justify-center px-4 py-2 text-[10.5px] tracking-[0.2em] text-[#554B41] underline decoration-[#191613]/30 underline-offset-[6px] transition-[color,text-decoration-color,transform] duration-150 ease-out hover:text-[#151311] hover:decoration-[#151311] active:scale-[0.96]"
+                              className="swy-tap-clean inline-flex min-h-[44px] cursor-pointer items-center justify-center px-4 py-2 text-[10.5px] tracking-[0.2em] text-[#554B41] underline decoration-[#191613]/30 underline-offset-[6px] transition-[color,text-decoration-color,transform] duration-150 ease-out hover:text-[#151311] hover:decoration-[#151311] active:scale-[0.96]"
                               style={{ fontFamily: "var(--font-sans)" }}
                             >
                               {isEn
@@ -1277,7 +1381,7 @@ export function DriftShoreGame() {
                           </div>
 
                           <p
-                            className="mt-10 select-none text-center text-[11px] tracking-[0.22em] text-[#6E6459]/75 swy-tnum"
+                            className="mt-8 select-none text-center text-[11px] tracking-[0.22em] text-[#6E6459]/75 sm:mt-10 swy-tnum"
                             style={{ fontFamily: "var(--font-serif)" }}
                             aria-hidden="true"
                           >
@@ -1296,11 +1400,14 @@ export function DriftShoreGame() {
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: 4 }}
                         transition={{ duration: 0.35 }}
-                        className="pointer-events-none fixed bottom-4 left-1/2 z-30 -translate-x-1/2"
+                        className="pointer-events-none fixed left-1/2 z-30 -translate-x-1/2"
+                        style={{
+                          bottom: "max(1rem, env(safe-area-inset-bottom, 0px))",
+                        }}
                         aria-hidden="true"
                       >
                         <span
-                          className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#08090D]/78 px-4 py-1.5 text-[10.5px] tracking-[0.22em] text-[#F2F0ED]/78 shadow-[0_8px_24px_rgba(0,0,0,0.55)] backdrop-blur-md"
+                          className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 bg-[#08090D]/82 px-4 py-1.5 text-[10.5px] tracking-[0.2em] text-[#F2F0ED]/82 shadow-[0_8px_24px_rgba(0,0,0,0.55)] backdrop-blur-md"
                           style={{ fontFamily: "var(--font-sans)" }}
                         >
                           {isEn
