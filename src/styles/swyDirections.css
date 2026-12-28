@@ -282,46 +282,90 @@ html.swy-theme-switching *::after {
   animation: swy-shore-sheen 13s ease-in-out infinite;
 }
 
-/* 2. Authentic 160gsm Tactile Uncoated Cotton Book Leaf */
-/* Zero milky white overlay washing out the paper tooth — uses multiply lighting so every fiber stays crisp */
+/* 2. Authentic 160gsm Tactile Cotton Paper Leaf with Organic Non-Rectangular Paper Shape */
+/* Wrapped in .swy-book-leaf-wrap so drop-shadow traces the exact organic curved paper silhouette */
 .swy-parchment-stage {
   perspective: 1600px;
 }
 
+.swy-book-leaf-wrap {
+  position: relative;
+  filter:
+    drop-shadow(0 32px 68px rgba(0, 0, 0, 0.78))
+    drop-shadow(0 10px 22px rgba(0, 0, 0, 0.48));
+}
+
+/* Subtle underlying second cotton sheet peeking at a slight natural angle behind the main leaf */
+.swy-book-leaf-underlay {
+  position: absolute;
+  inset: 5px -4px -7px 7px;
+  background-color: #d6cab7;
+  background-image: url("/shore/book-paper-texture.webp");
+  background-size: 100% auto;
+  background-repeat: repeat-y;
+  clip-path: url(#swy-paper-shape-under);
+  transform: rotate(0.55deg);
+  opacity: 0.78;
+  filter: brightness(0.86) contrast(1.04);
+  pointer-events: none;
+  z-index: 1;
+}
+
 .swy-book-leaf {
   position: relative;
+  z-index: 2;
   background-color: #e9dfcd;
   background-image:
     url("/shore/book-paper-texture.webp"),
+    /* Gentle left page-fold curve & right curled-edge natural shading */
     linear-gradient(
       90deg,
-      rgba(175, 162, 144, 0.42) 0%,
-      rgba(225, 218, 206, 0.12) 4.2%,
-      rgba(255, 255, 255, 0) 12%,
-      rgba(255, 255, 255, 0) 88%,
-      rgba(195, 184, 168, 0.24) 100%
+      rgba(155, 142, 124, 0.46) 0%,
+      rgba(218, 210, 196, 0.14) 4.8%,
+      rgba(255, 255, 255, 0) 13%,
+      rgba(255, 255, 255, 0) 86%,
+      rgba(182, 168, 150, 0.28) 96%,
+      rgba(138, 124, 106, 0.44) 100%
+    ),
+    /* Soft organic paper undulation: top & bottom slight curl shade */
+    linear-gradient(
+      180deg,
+      rgba(170, 156, 138, 0.34) 0%,
+      rgba(255, 255, 255, 0) 4.5%,
+      rgba(255, 255, 255, 0) 94%,
+      rgba(150, 136, 118, 0.42) 100%
     ),
     radial-gradient(
       ellipse 92% 52% at 86% 92%,
-      rgba(168, 152, 132, 0.26) 0%,
+      rgba(164, 148, 128, 0.28) 0%,
       rgba(255, 255, 255, 0) 70%
     );
-  background-blend-mode: normal, multiply, multiply;
-  background-size: 100% auto, 100% 100%, 100% 100%;
-  background-repeat: repeat-y, no-repeat, no-repeat;
+  background-blend-mode: normal, multiply, multiply, multiply;
+  background-size: 100% auto, 100% 100%, 100% 100%, 100% 100%;
+  background-repeat: repeat-y, no-repeat, no-repeat, no-repeat;
   background-position: center top;
   color: #191613;
-  border-radius: 2px;
-  box-shadow:
-    /* Subtle underlying stacked hardcover leaves */
-    4px 5px 0 -1px #d7ccba,
-    5px 6px 0 0 rgba(0, 0, 0, 0.28),
-    9px 10px 0 -2px #c7bba7,
-    /* Deep quiet darkroom elevation */
-    0 36px 90px rgba(0, 0, 0, 0.76),
-    0 12px 28px rgba(0, 0, 0, 0.46),
-    inset 0 1px 0 rgba(255, 250, 240, 0.55),
-    inset -1px 0 0 rgba(48, 38, 28, 0.14);
+  clip-path: url(#swy-paper-shape-main);
+}
+
+/* Soft natural light catch along the subtly curled lower-right paper edge */
+.swy-book-curl-highlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 7;
+  mix-blend-mode: soft-light;
+  background:
+    radial-gradient(
+      ellipse 34% 12% at 88% 98%,
+      rgba(255, 252, 245, 0.6) 0%,
+      transparent 75%
+    ),
+    radial-gradient(
+      ellipse 38% 10% at 14% 2%,
+      rgba(255, 252, 245, 0.5) 0%,
+      transparent 74%
+    );
 }
 
 /* Gentle warm window-light breathing across the book leaf (preserves paper grain via soft-light) */
@@ -483,7 +527,7 @@ html.swy-theme-switching *::after {
 }
 
 .swy-ink-bleed-item.is-inked {
-  animation: swy-ink-bleed-sweep 1.85s cubic-bezier(0.16, 1, 0.3, 1) var(--ink-delay, 0ms) forwards;
+  animation: swy-ink-bleed-sweep 1.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .swy-ink-bleed-item--title {
@@ -492,7 +536,7 @@ html.swy-theme-switching *::after {
 }
 
 .swy-ink-bleed-item--title.is-inked {
-  animation: swy-ink-title-bloom 1.75s cubic-bezier(0.16, 1, 0.3, 1) var(--ink-delay, 0ms) forwards;
+  animation: swy-ink-title-bloom 1.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .swy-ink-bleed-item.is-ink-instant {

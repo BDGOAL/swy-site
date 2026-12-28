@@ -78,26 +78,26 @@ function splitStoryParagraphs(raw?: string): string[] {
 }
 
 /**
- * Unhurried literary ink-develop block rooted at the full-modal scroller.
- * Every paragraph absorbs slowly into the 160gsm cotton book paper as the reader
- * scrolls down the full page — giving space and emotional cadence to the story.
+ * Strictly sequential ink-develop block controlled exclusively by a single
+ * monotonic `revealedOrder` cursor in the parent — mathematically guaranteeing
+ * paragraphs ALWAYS appear in exact top-to-bottom order and never race ahead.
  */
-function InkBleedBlock({
+function SequentialInkBlock({
   children,
-  scrollRootRef,
-  initialDelayMs,
-  canObserveScroll,
+  order,
+  revealedOrder,
+  registerRef,
   instant,
   reduce,
   variant = "sweep",
   className = "",
-  style: extraStyle,
+  style,
   as = "p",
 }: {
   children: ReactNode;
-  scrollRootRef: React.RefObject<HTMLDivElement | null>;
-  initialDelayMs?: number;
-  canObserveScroll: boolean;
+  order: number;
+  revealedOrder: number;
+  registerRef: (order: number, el: HTMLElement | null) => void;
   instant: boolean;
   reduce: boolean;
   variant?: "sweep" | "title";
@@ -105,97 +105,30 @@ function InkBleedBlock({
   style?: CSSProperties;
   as?: "p" | "div" | "h3";
 }) {
-  const elRef = useRef<HTMLElement | null>(null);
-  const isInitial = initialDelayMs !== undefined;
-  const [inked, setInked] = useState<boolean>(reduce || instant || isInitial);
-
-  useEffect(() => {
-    if (reduce || instant || isInitial) {
-      setInked(true);
-      return;
-    }
-
-    // Hold off observing lower paragraphs until the opening paragraphs have finished
-    // their initial cadence (or the reader starts scrolling), so lower lines never
-    // appear before upper lines on first paint.
-    if (!canObserveScroll) return;
-
-    const node = elRef.current;
-    const root = scrollRootRef.current;
-    if (!node) return;
-
-    const checkIfReached = () => {
-      const nodeRect = node.getBoundingClientRect();
-      const rootBottom = root
-        ? root.getBoundingClientRect().bottom
-        : window.innerHeight;
-      if (nodeRect.top <= rootBottom - 24) {
-        setInked(true);
-        return true;
-      }
-      return false;
-    };
-
-    if (checkIfReached()) return;
-
-    const observer =
-      typeof IntersectionObserver !== "undefined"
-        ? new IntersectionObserver(
-            (entries) => {
-              for (const entry of entries) {
-                if (entry.isIntersecting || checkIfReached()) {
-                  setInked(true);
-                  observer.disconnect();
-                  break;
-                }
-              }
-            },
-            {
-              root: root ?? null,
-              rootMargin: "0px 0px -5% 0px",
-              threshold: 0.06,
-            }
-          )
-        : null;
-
-    observer?.observe(node);
-
-    const onScroll = () => {
-      if (checkIfReached()) {
-        observer?.disconnect();
-        scrollTarget.removeEventListener("scroll", onScroll);
-      }
-    };
-    const scrollTarget: EventTarget = root ?? window;
-    scrollTarget.addEventListener("scroll", onScroll, { passive: true });
-
-    return () => {
-      observer?.disconnect();
-      scrollTarget.removeEventListener("scroll", onScroll);
-    };
-  }, [reduce, instant, isInitial, canObserveScroll, scrollRootRef]);
-
+  const isInked = instant || reduce || order <= revealedOrder;
   const variantClass =
     variant === "title" ? "swy-ink-bleed-item--title" : "";
   const inkStateClass =
     reduce || instant
       ? `swy-ink-bleed-item ${variantClass} is-ink-instant`
-      : inked
+      : isInked
         ? `swy-ink-bleed-item ${variantClass} is-inked`
         : `swy-ink-bleed-item ${variantClass}`;
 
-  const mergedStyle = {
-    ...extraStyle,
-    "--ink-delay":
-      !reduce && !instant && isInitial ? `${initialDelayMs}ms` : "180ms",
-  } as CSSProperties;
+  const setRef = useCallback(
+    (node: HTMLElement | null) => {
+      registerRef(order, node);
+    },
+    [order, registerRef]
+  );
 
   if (as === "div") {
     return (
       <div
-        ref={elRef as React.RefObject<HTMLDivElement>}
+        ref={setRef}
+        data-ink-order={order}
         className={`${inkStateClass} ${className}`}
-        style={mergedStyle}
+        style={style}
       >
         {children}
       </div>
@@ -205,9 +138,10 @@ function InkBleedBlock({
   if (as === "h3") {
     return (
       <h3
-        ref={elRef as React.RefObject<HTMLHeadingElement>}
+        ref={setRef}
+        data-ink-order={order}
         className={`${inkStateClass} ${className}`}
-        style={mergedStyle}
+        style={style}
       >
         {children}
       </h3>
@@ -216,9 +150,10 @@ function InkBleedBlock({
 
   return (
     <p
-      ref={elRef as React.RefObject<HTMLParagraphElement>}
+      ref={setRef}
+      data-ink-order={order}
       className={`${inkStateClass} ${className}`}
-      style={mergedStyle}
+      style={style}
     >
       {children}
     </p>
@@ -226,13 +161,14 @@ function InkBleedBlock({
 }
 
 /**
- * Pure 35mm Cinema Sequence (zero CSS-drawn fake props):
- *   shore    -> calm 35mm monochrome shoreline, pure moonlight focus on hovered bottle
- *   approach -> slow cinema dolly-in onto the real photographed bottle on wet black sand
- *   prelude  -> quiet darkroom title card pause ("拾起潮線邊，一頁尚未寄出的記憶。")
- *   unfurl   -> high-tactility 160gsm cotton book leaf develops slowly & scrolls as one whole page
+ * Seamless 35mm Darkroom Cinema Flow (zero boxy jump cuts):
+ *   shore       -> calm 35mm monochrome shoreline, pure moonlight focus on hovered bottle
+ *   approach    -> modal chrome & border dissolve away while camera slowly dollies into the bottle
+ *   prelude     -> borderless pure-darkroom interlude title card breathes gently
+ *   preludeFade -> title card softly dissolves out right into the developing paper
+ *   unfurl      -> organically-shaped 160gsm cotton paper leaf develops & reveals text strictly in order
  */
-type ShorePhase = "shore" | "approach" | "prelude" | "unfurl";
+type ShorePhase = "shore" | "approach" | "prelude" | "preludeFade" | "unfurl";
 
 export function DriftShoreGame() {
   const { isOpen, closeShoreModal } = useDriftShoreModal();
@@ -245,6 +181,7 @@ export function DriftShoreGame() {
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const shoreStageRef = useRef<HTMLDivElement>(null);
   const parchmentFrameRef = useRef<HTMLDivElement>(null);
+  const blockElsRef = useRef<(HTMLElement | null)[]>([]);
   const timersRef = useRef<number[]>([]);
 
   const [tideMapping, setTideMapping] = useState<Product[]>(() =>
@@ -255,16 +192,26 @@ export function DriftShoreGame() {
   const [pickedSpotIdx, setPickedSpotIdx] = useState<number | null>(null);
   const [discoveredSpots, setDiscoveredSpots] = useState<number[]>([]);
   const [revealAllInk, setRevealAllInk] = useState(false);
-  const [scrollInkArmed, setScrollInkArmed] = useState(false);
   const [showScrollCue, setShowScrollCue] = useState(true);
   const [isClosingLeaf, setIsClosingLeaf] = useState(false);
+
+  // Monotonic strictly-ordered ink reveal state: revealedOrder advances +1 strictly up to maxVisibleOrder
+  const [revealedOrder, setRevealedOrder] = useState(-1);
+  const [maxVisibleOrder, setMaxVisibleOrder] = useState(-1);
 
   const clearAllTimers = useCallback(() => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
     timersRef.current = [];
   }, []);
 
-  // Preload the 35mm shoreline photo & 160gsm cotton book paper texture
+  const registerBlockRef = useCallback(
+    (order: number, el: HTMLElement | null) => {
+      blockElsRef.current[order] = el;
+    },
+    []
+  );
+
+  // Preload 35mm shoreline & 160gsm cotton book paper texture
   useEffect(() => {
     const assets = [
       "/shore/drift-shore-35mm.webp",
@@ -281,7 +228,7 @@ export function DriftShoreGame() {
     shoreStageRef.current?.classList.remove("is-hover");
   }, []);
 
-  // Soft moonlight aperture following cursor calmly across the grounded shoreline photograph
+  // Calm silver moonlight following cursor across the grounded shoreline photograph
   const handleShorePointerMove = useCallback(
     (e: ReactPointerEvent<HTMLDivElement>) => {
       if (reduce || phase !== "shore" || e.pointerType === "touch") return;
@@ -298,7 +245,7 @@ export function DriftShoreGame() {
     [reduce, phase]
   );
 
-  // Subtle natural window-light sheen following cursor across the 160gsm cotton book leaf
+  // Subtle natural window sheen following cursor across the 160gsm cotton book leaf
   const handleParchmentPointerMove = useCallback(
     (e: ReactPointerEvent<HTMLDivElement>) => {
       if (reduce || e.pointerType === "touch") return;
@@ -335,6 +282,9 @@ export function DriftShoreGame() {
       setRevealAllInk(false);
       setShowScrollCue(true);
       setIsClosingLeaf(false);
+      setRevealedOrder(-1);
+      setMaxVisibleOrder(-1);
+      blockElsRef.current = [];
     }
   }, [isOpen, clearAllTimers, resetShoreHover]);
 
@@ -370,41 +320,150 @@ export function DriftShoreGame() {
     };
   }, [isOpen, handleCloseModal]);
 
-  // Reset scroll to top on unfurl, arm scroll-based ink reveal only after opening cadence or first scroll
+  const pickedProduct =
+    pickedSpotIdx !== null ? tideMapping[pickedSpotIdx] ?? null : null;
+  const activeSpot =
+    pickedSpotIdx !== null
+      ? SHORE_HOTSPOTS[pickedSpotIdx]
+      : hoveredIdx !== null
+        ? SHORE_HOTSPOTS[hoveredIdx]
+        : null;
+
+  const activeDetails = useMemo(() => {
+    if (!pickedProduct || pickedSpotIdx === null) return null;
+    const descriptor = productDescriptor(pickedProduct, locale);
+
+    const introRaw = isEn
+      ? PDP_STORY_INTRO_EN[pickedProduct.id] || pickedProduct.shortStory.en
+      : PDP_STORY_INTRO_ZH[pickedProduct.id] || pickedProduct.shortStory.zh;
+    const bodyRaw = isEn
+      ? PDP_STORY_BODY_EN[pickedProduct.id] || pickedProduct.longStory?.en || ""
+      : PDP_STORY_BODY_ZH[pickedProduct.id] || pickedProduct.longStory?.zh || "";
+
+    const introParagraphs = splitStoryParagraphs(introRaw);
+    const bodyParagraphs = splitStoryParagraphs(bodyRaw);
+
+    // Pre-assign strict sequential integer orders to every visual block on the leaf
+    let cursor = 0;
+    const chapterOrder = cursor++;
+    const titleOrder = cursor++;
+    const descriptorOrder = descriptor ? cursor++ : -1;
+    const introOrders = introParagraphs.map(() => cursor++);
+    const dinkusOrder =
+      introParagraphs.length > 0 && bodyParagraphs.length > 0 ? cursor++ : -1;
+    const bodyOrders = bodyParagraphs.map(() => cursor++);
+    const colophonOrder = cursor++;
+    const totalOrderedBlocks = cursor;
+
+    return {
+      code: SHORE_HOTSPOTS[pickedSpotIdx]?.code ?? "01",
+      chapterWord: CHAPTER_WORDS[pickedSpotIdx] ?? "ONE",
+      chapterZh: CHAPTER_ZH[pickedSpotIdx] ?? "一",
+      descriptor,
+      introParagraphs,
+      bodyParagraphs,
+      chapterOrder,
+      titleOrder,
+      descriptorOrder,
+      introOrders,
+      dinkusOrder,
+      bodyOrders,
+      colophonOrder,
+      totalOrderedBlocks,
+    };
+  }, [pickedProduct, pickedSpotIdx, locale, isEn]);
+
+  // Scan which ordered blocks have entered the modal viewport (monotonic maxVisibleOrder)
   useEffect(() => {
     const scroller = modalScrollRef.current;
     if (!scroller) return;
 
     scroller.scrollTop = 0;
-    if (phase !== "unfurl") {
-      setScrollInkArmed(false);
+    if (phase !== "unfurl" || !activeDetails) {
+      setRevealedOrder(-1);
+      setMaxVisibleOrder(-1);
       return;
     }
 
-    setScrollInkArmed(reduce);
+    if (reduce) {
+      setMaxVisibleOrder(activeDetails.totalOrderedBlocks - 1);
+      setRevealedOrder(activeDetails.totalOrderedBlocks - 1);
+      return;
+    }
 
-    const updateCue = () => {
-      if (scroller.scrollTop > 24) {
-        setScrollInkArmed(true);
+    setRevealedOrder(-1);
+    setMaxVisibleOrder(-1);
+
+    let rafId = 0;
+    const scanVisibleOrder = () => {
+      const rootBottom = scroller.getBoundingClientRect().bottom;
+      let highestVisible = -1;
+      for (let i = 0; i < activeDetails.totalOrderedBlocks; i++) {
+        const el = blockElsRef.current[i];
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= rootBottom - 20) {
+          highestVisible = i;
+        } else {
+          break;
+        }
       }
+      if (highestVisible >= 0) {
+        setMaxVisibleOrder((prev) => Math.max(prev, highestVisible));
+      }
+
       const remaining =
         scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
       setShowScrollCue(remaining > 140 && scroller.scrollTop < 120);
     };
 
-    const raf = window.requestAnimationFrame(updateCue);
-    const settledTimer = window.setTimeout(updateCue, 900);
-    const armTimer = window.setTimeout(() => setScrollInkArmed(true), 4600);
-    scroller.addEventListener("scroll", updateCue, { passive: true });
-    window.addEventListener("resize", updateCue, { passive: true });
-    return () => {
-      window.cancelAnimationFrame(raf);
-      window.clearTimeout(settledTimer);
-      window.clearTimeout(armTimer);
-      scroller.removeEventListener("scroll", updateCue);
-      window.removeEventListener("resize", updateCue);
+    const onScroll = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(scanVisibleOrder);
     };
-  }, [phase, pickedSpotIdx, locale, reduce]);
+
+    const initialTimer = window.setTimeout(scanVisibleOrder, 180);
+    const settledTimer = window.setTimeout(scanVisibleOrder, 1200);
+    scroller.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.clearTimeout(initialTimer);
+      window.clearTimeout(settledTimer);
+      scroller.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [phase, pickedSpotIdx, locale, reduce, activeDetails]);
+
+  // Single monotonic sequential scheduler: advances revealedOrder strictly +1 at a time
+  useEffect(() => {
+    if (phase !== "unfurl" || reduce || revealAllInk) return;
+    if (revealedOrder >= maxVisibleOrder) return;
+
+    const backlog = maxVisibleOrder - revealedOrder;
+    let waitMs: number;
+    if (revealedOrder === -1) {
+      // Initial breathing pause right as the 160gsm cotton paper develops into view
+      waitMs = 420;
+    } else if (revealedOrder <= 2) {
+      // Deliberate poetic cadence for Chapter -> Italic Title -> Epigraph
+      waitMs = 580;
+    } else if (backlog >= 5) {
+      // Flowing top-to-bottom catch-up when reader scrolls far ahead (still 100% strictly ordered)
+      waitMs = 130;
+    } else if (backlog >= 3) {
+      waitMs = 260;
+    } else {
+      // Unhurried literary reading cadence paragraph-by-paragraph
+      waitMs = 540;
+    }
+
+    const timer = window.setTimeout(() => {
+      setRevealedOrder((prev) => prev + 1);
+    }, waitMs);
+
+    return () => window.clearTimeout(timer);
+  }, [phase, revealedOrder, maxVisibleOrder, reduce, revealAllInk]);
 
   // Graceful page-turn exit back to the black-sand shore
   const handleBackToShore = useCallback(() => {
@@ -442,11 +501,14 @@ export function DriftShoreGame() {
       if (phase !== "shore") return;
       clearAllTimers();
       resetShoreHover();
+      blockElsRef.current = [];
       setPickedSpotIdx(spotIdx);
       setHoveredIdx(spotIdx);
       setRevealAllInk(false);
       setShowScrollCue(true);
       setIsClosingLeaf(false);
+      setRevealedOrder(-1);
+      setMaxVisibleOrder(-1);
       setDiscoveredSpots((prev) =>
         prev.includes(spotIdx) ? prev : [...prev, spotIdx]
       );
@@ -456,18 +518,26 @@ export function DriftShoreGame() {
         return;
       }
 
-      // Unhurried cinema cut: slow dolly-in on real 35mm shoreline -> quiet darkroom title pause -> cotton book leaf
+      // Seamless 35mm darkroom dissolve:
+      // 0ms: border & header dissolve away + slow dolly-in onto the real bottle on wet sand
+      // 860ms: pure borderless darkroom title card softly fades in
+      // 2120ms: title card softly fades out into pure black
+      // 2620ms: 160gsm organic cotton paper leaf develops smoothly into view
       setPhase("approach");
 
       const t1 = window.setTimeout(() => {
         setPhase("prelude");
-      }, 920);
+      }, 860);
 
       const t2 = window.setTimeout(() => {
-        setPhase("unfurl");
-      }, 2350);
+        setPhase("preludeFade");
+      }, 2120);
 
-      timersRef.current = [t1, t2];
+      const t3 = window.setTimeout(() => {
+        setPhase("unfurl");
+      }, 2620);
+
+      timersRef.current = [t1, t2, t3];
     },
     [phase, clearAllTimers, resetShoreHover, reduce]
   );
@@ -484,40 +554,8 @@ export function DriftShoreGame() {
     setTideMapping((prev) => shuffleProducts(prev));
   }, [clearAllTimers, resetShoreHover]);
 
-  const pickedProduct =
-    pickedSpotIdx !== null ? tideMapping[pickedSpotIdx] ?? null : null;
-  const activeSpot =
-    pickedSpotIdx !== null
-      ? SHORE_HOTSPOTS[pickedSpotIdx]
-      : hoveredIdx !== null
-        ? SHORE_HOTSPOTS[hoveredIdx]
-        : null;
-
-  const activeDetails = useMemo(() => {
-    if (!pickedProduct || pickedSpotIdx === null) return null;
-    const descriptor = productDescriptor(pickedProduct, locale);
-
-    const introRaw = isEn
-      ? PDP_STORY_INTRO_EN[pickedProduct.id] || pickedProduct.shortStory.en
-      : PDP_STORY_INTRO_ZH[pickedProduct.id] || pickedProduct.shortStory.zh;
-    const bodyRaw = isEn
-      ? PDP_STORY_BODY_EN[pickedProduct.id] || pickedProduct.longStory?.en || ""
-      : PDP_STORY_BODY_ZH[pickedProduct.id] || pickedProduct.longStory?.zh || "";
-
-    const introParagraphs = splitStoryParagraphs(introRaw);
-    const bodyParagraphs = splitStoryParagraphs(bodyRaw);
-
-    return {
-      code: SHORE_HOTSPOTS[pickedSpotIdx]?.code ?? "01",
-      chapterWord: CHAPTER_WORDS[pickedSpotIdx] ?? "ONE",
-      chapterZh: CHAPTER_ZH[pickedSpotIdx] ?? "一",
-      descriptor,
-      introParagraphs,
-      bodyParagraphs,
-    };
-  }, [pickedProduct, pickedSpotIdx, locale, isEn]);
-
-  const isTransitioning = phase === "approach" || phase === "prelude";
+  const isTransitioning =
+    phase === "approach" || phase === "prelude" || phase === "preludeFade";
   const isUnfurled =
     phase === "unfurl" && Boolean(pickedProduct && activeDetails);
 
@@ -534,23 +572,40 @@ export function DriftShoreGame() {
             duration: reduce ? 0 : 0.45,
             ease: [0.22, 1, 0.36, 1],
           }}
-          className="swy-keep-dark swy-modal-scroller fixed inset-0 z-[115] overflow-y-auto bg-[#050609]/94 backdrop-blur-[12px]"
+          className="swy-keep-dark swy-modal-scroller fixed inset-0 z-[115] overflow-y-auto bg-[#050609]/95 backdrop-blur-[12px]"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) handleCloseModal();
           }}
         >
+          {/* Hidden SVG clip paths giving the 160gsm cotton paper a subtle, organic, non-rectangular handmade sheet shape */}
+          <svg
+            aria-hidden="true"
+            width="0"
+            height="0"
+            className="pointer-events-none fixed opacity-0"
+          >
+            <defs>
+              <clipPath id="swy-paper-shape-main" clipPathUnits="objectBoundingBox">
+                <path d="M 0.014,0.004 C 0.24,0.0004 0.48,0.0052 0.72,0.0018 C 0.86,0.0002 0.94,0.0046 0.985,0.0022 C 0.992,0.16 0.984,0.34 0.994,0.54 C 0.999,0.72 0.986,0.88 0.980,0.993 C 0.82,0.9994 0.62,0.9948 0.38,0.9988 C 0.20,0.9998 0.08,0.9956 0.017,0.9978 C 0.006,0.84 0.015,0.66 0.007,0.46 C 0.002,0.28 0.016,0.12 0.014,0.004 Z" />
+              </clipPath>
+              <clipPath id="swy-paper-shape-under" clipPathUnits="objectBoundingBox">
+                <path d="M 0.012,0.005 C 0.30,0.0012 0.64,0.006 0.988,0.003 C 0.994,0.28 0.985,0.64 0.986,0.996 C 0.70,0.999 0.34,0.994 0.014,0.997 C 0.007,0.72 0.016,0.34 0.012,0.005 Z" />
+              </clipPath>
+            </defs>
+          </svg>
+
           {/* Quiet darkroom ambient glow */}
           <motion.div
             className="pointer-events-none fixed inset-0"
             aria-hidden="true"
             animate={{
-              opacity: isUnfurled ? 1 : isTransitioning ? 0.5 : 0.25,
+              opacity: isUnfurled ? 1 : isTransitioning ? 0.35 : 0.25,
             }}
-            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 1.0, ease: [0.22, 1, 0.36, 1] }}
             style={{
               background: isUnfurled
-                ? "radial-gradient(ellipse 62% 66% at 48% 36%, rgba(232, 224, 210, 0.09) 0%, rgba(140, 128, 112, 0.025) 48%, transparent 76%)"
-                : "radial-gradient(ellipse 56% 52% at 50% 48%, rgba(248, 248, 249, 0.05) 0%, transparent 70%)",
+                ? "radial-gradient(ellipse 64% 66% at 48% 36%, rgba(232, 224, 210, 0.095) 0%, rgba(140, 128, 112, 0.025) 48%, transparent 76%)"
+                : "radial-gradient(ellipse 56% 52% at 50% 48%, rgba(248, 248, 249, 0.045) 0%, transparent 70%)",
             }}
           />
 
@@ -607,12 +662,18 @@ export function DriftShoreGame() {
               }`}
               onMouseDown={(e) => e.stopPropagation()}
             >
-              {/* Quiet modal top bar */}
-              <div
+              {/* Quiet modal top bar — gracefully dissolves out during darkroom cinema cut so zero chrome interrupts */}
+              <motion.div
+                animate={{
+                  opacity: isTransitioning ? 0 : 1,
+                }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                 className={
                   isUnfurled
                     ? "sticky top-0 z-30 -mx-2 mb-5 flex items-center justify-between gap-4 bg-gradient-to-b from-[#050609]/92 via-[#050609]/72 to-transparent px-2 pb-4 pt-2 backdrop-blur-[2px]"
-                    : "mb-3 flex items-start justify-between gap-4 sm:mb-4"
+                    : `mb-3 flex items-start justify-between gap-4 sm:mb-4 ${
+                        isTransitioning ? "pointer-events-none" : ""
+                      }`
                 }
               >
                 {!isUnfurled ? (
@@ -670,11 +731,10 @@ export function DriftShoreGame() {
                   </span>
                   <X size={15} strokeWidth={1.6} aria-hidden="true" />
                 </button>
-              </div>
+              </motion.div>
 
               {/* ================================================================
-                  Stage 1: Calm 35mm Monochrome Shoreline + Pure Cinema Dolly Cut
-                  Zero CSS cartoon props, zero fragrance spoilers.
+                  Stage 1: Calm 35mm Monochrome Shoreline -> Borderless Darkroom Cut
                  ================================================================ */}
               {!isUnfurled ? (
                 <div className="flex flex-col">
@@ -682,10 +742,14 @@ export function DriftShoreGame() {
                     ref={shoreStageRef}
                     onPointerMove={handleShorePointerMove}
                     onPointerLeave={resetShoreHover}
-                    className="swy-shore-stage border border-white/14 bg-white/[0.03] p-1.5 shadow-[0_38px_100px_rgba(0,0,0,0.82)] sm:p-2.5"
+                    className={`swy-shore-stage p-1.5 transition-[border-color,background-color,box-shadow] duration-700 sm:p-2.5 ${
+                      isTransitioning
+                        ? "border border-transparent bg-transparent shadow-none"
+                        : "border border-white/14 bg-white/[0.03] shadow-[0_38px_100px_rgba(0,0,0,0.82)]"
+                    }`}
                   >
-                    <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#050608]">
-                      {/* Real 35mm Black-Sand Shoreline Photograph — slow cinema dolly-in on pick */}
+                    <div className="relative aspect-[16/9] w-full overflow-hidden bg-transparent">
+                      {/* Real 35mm Black-Sand Shoreline Photograph — slow cinema dolly dissolve into darkroom */}
                       <motion.div
                         className="relative h-full w-full will-change-transform"
                         style={{
@@ -696,15 +760,17 @@ export function DriftShoreGame() {
                         animate={
                           phase === "approach" && !reduce
                             ? {
-                                scale: 1.38,
-                                opacity: 0.42,
-                                filter: "blur(3px) brightness(0.62)",
+                                scale: 1.32,
+                                opacity: 0.36,
+                                filter: "blur(3px) brightness(0.55)",
                               }
-                            : phase === "prelude" && !reduce
+                            : (phase === "prelude" ||
+                                  phase === "preludeFade") &&
+                                !reduce
                               ? {
-                                  scale: 1.48,
-                                  opacity: 0.08,
-                                  filter: "blur(8px) brightness(0.24)",
+                                  scale: 1.44,
+                                  opacity: 0,
+                                  filter: "blur(8px) brightness(0.2)",
                                 }
                               : {
                                   scale: 1,
@@ -713,7 +779,7 @@ export function DriftShoreGame() {
                                 }
                         }
                         transition={{
-                          duration: phase === "prelude" ? 1.15 : 0.95,
+                          duration: phase === "approach" ? 0.92 : 0.78,
                           ease: EDITORIAL_EASE,
                         }}
                       >
@@ -730,13 +796,11 @@ export function DriftShoreGame() {
                           draggable={false}
                         />
 
-                        {/* Slow moonlight tide reflection */}
                         <div
                           className="swy-shore-sheen pointer-events-none absolute inset-0"
                           aria-hidden="true"
                         />
 
-                        {/* Calm cursor-following silver moonlight */}
                         <div className="swy-shore-glare" aria-hidden="true" />
 
                         {/* Pure Darkroom Moonlight Spotlight focusing onto the hovered bottle */}
@@ -757,7 +821,7 @@ export function DriftShoreGame() {
                           aria-hidden="true"
                         />
 
-                        {/* 8 Pure Branding Hitboxes — ONLY poetic bottle number & action, ZERO product spoilers */}
+                        {/* 8 Pure Branding Hitboxes */}
                         {phase === "shore"
                           ? SHORE_HOTSPOTS.map((spot, idx) => {
                               const isHovered = hoveredIdx === idx;
@@ -840,7 +904,7 @@ export function DriftShoreGame() {
                           : null}
                       </motion.div>
 
-                      {/* Pure Darkroom Cinema Interlude — Quiet poetic title card while transitioning to the book leaf */}
+                      {/* Seamless Borderless Darkroom Cinema Interlude — fades IN gently then fades OUT cleanly into paper */}
                       {isTransitioning ? (
                         <div
                           onClick={skipToUnfurl}
@@ -853,64 +917,74 @@ export function DriftShoreGame() {
                           aria-label={isEn ? "Open chapter now" : "立即展讀書頁"}
                           className="absolute inset-0 z-30 flex cursor-pointer flex-col items-center justify-center px-6 text-center"
                         >
-                          <AnimatePresence mode="wait">
-                            {phase === "prelude" && activeDetails ? (
-                              <motion.div
-                                key="prelude-card"
-                                initial={{
-                                  opacity: 0,
-                                  y: 8,
-                                  filter: "blur(3px)",
-                                }}
-                                animate={{
-                                  opacity: 1,
-                                  y: 0,
-                                  filter: "blur(0px)",
-                                }}
-                                exit={{ opacity: 0, filter: "blur(2px)" }}
-                                transition={{
-                                  duration: 0.78,
-                                  ease: [0.22, 1, 0.36, 1],
-                                }}
-                                className="flex flex-col items-center"
+                          {activeDetails ? (
+                            <motion.div
+                              initial={{
+                                opacity: 0,
+                                y: 8,
+                                filter: "blur(3px)",
+                              }}
+                              animate={
+                                phase === "prelude"
+                                  ? {
+                                      opacity: 1,
+                                      y: 0,
+                                      filter: "blur(0px)",
+                                    }
+                                  : phase === "preludeFade"
+                                    ? {
+                                        opacity: 0,
+                                        y: -6,
+                                        filter: "blur(3px)",
+                                      }
+                                    : {
+                                        opacity: 0,
+                                        y: 8,
+                                        filter: "blur(3px)",
+                                      }
+                              }
+                              transition={{
+                                duration: phase === "preludeFade" ? 0.48 : 0.72,
+                                ease: [0.22, 1, 0.36, 1],
+                              }}
+                              className="flex flex-col items-center"
+                            >
+                              <p
+                                className="text-[10.5px] uppercase tracking-[0.34em] text-[#ECE4D6]/62"
+                                style={{ fontFamily: "var(--font-serif)" }}
                               >
-                                <p
-                                  className="text-[10.5px] uppercase tracking-[0.34em] text-[#ECE4D6]/62"
-                                  style={{ fontFamily: "var(--font-serif)" }}
-                                >
-                                  {isEn
-                                    ? `— CHAPTER ${activeDetails.chapterWord} —`
-                                    : `— CHAPTER ${activeDetails.chapterWord} · 第${activeDetails.chapterZh}章 —`}
-                                </p>
-                                <p
-                                  className="mt-4 text-[1.05rem] font-normal italic tracking-[0.06em] text-[#F2EFE9]/88 sm:text-[1.2rem]"
-                                  style={{ fontFamily: "var(--font-serif)" }}
-                                >
-                                  {isEn
-                                    ? "Unsealing a memory left along the tide."
-                                    : "你拾起了潮線邊，一頁尚未寄出的記憶。"}
-                                </p>
-                              </motion.div>
-                            ) : null}
-                          </AnimatePresence>
+                                {isEn
+                                  ? `— CHAPTER ${activeDetails.chapterWord} —`
+                                  : `— CHAPTER ${activeDetails.chapterWord} · 第${activeDetails.chapterZh}章 —`}
+                              </p>
+                              <p
+                                className="mt-4 text-[1.05rem] font-normal italic tracking-[0.06em] text-[#F2EFE9]/90 sm:text-[1.22rem]"
+                                style={{ fontFamily: "var(--font-serif)" }}
+                              >
+                                {isEn
+                                  ? "Unsealing a memory left along the tide."
+                                  : "你拾起了潮線邊，一頁尚未寄出的記憶。"}
+                              </p>
+                            </motion.div>
+                          ) : null}
                         </div>
                       ) : null}
                     </div>
                   </div>
 
-                  {/* Quiet shoreline modal footer bar */}
-                  <div
-                    className="mt-3.5 flex flex-col items-start justify-between gap-2 text-[11px] tracking-[0.14em] text-[#F2F0ED]/52 sm:flex-row sm:items-center swy-tnum"
+                  {/* Quiet shoreline footer — dissolves cleanly away during cinema cut */}
+                  <motion.div
+                    animate={{ opacity: isTransitioning ? 0 : 1 }}
+                    transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                    className={`mt-3.5 flex flex-col items-start justify-between gap-2 text-[11px] tracking-[0.14em] text-[#F2F0ED]/52 sm:flex-row sm:items-center swy-tnum ${
+                      isTransitioning ? "pointer-events-none" : ""
+                    }`}
                     style={{ fontFamily: "var(--font-sans)" }}
                   >
                     <p>
-                      {isTransitioning
-                        ? isEn
-                          ? "Tap anywhere to turn straight to the page."
-                          : "輕點畫面可直接翻開書頁。"
-                        : isEn
-                          ? "Eight bottles rest along the wet black sand. Select any bottle to open its story."
-                          : "八支玻璃瓶落在潮線與黑砂之間，輕點任一支即可拾起展讀。"}
+                      {isEn
+                        ? "Eight bottles rest along the wet black sand. Select any bottle to open its story."
+                        : "八支玻璃瓶落在潮線與黑砂之間，輕點任一支即可拾起展讀。"}
                     </p>
 
                     <div className="flex items-center gap-5">
@@ -928,15 +1002,14 @@ export function DriftShoreGame() {
                         {isEn ? "New tide" : "重新漲潮"}
                       </button>
                     </div>
-                  </div>
+                  </motion.div>
                 </div>
               ) : pickedProduct && activeDetails ? (
                 /* ==============================================================
-                   Stage 2: High-Tactility 160gsm Literary Book Leaf
-                   Unhurried darkroom develop + slow capillary ink pacing + pure branding
-                   The ENTIRE cotton book leaf scrolls naturally together!
+                   Stage 2: Organically-Shaped 160gsm Handmade Cotton Book Leaf
+                   Non-rectangular natural paper contour + strictly sequential ink reveal
                    ============================================================== */
-                <div className="swy-parchment-stage mx-auto w-full max-w-[660px]">
+                <div className="swy-parchment-stage mx-auto w-full max-w-[668px]">
                   <motion.div
                     key={`leaf-${pickedProduct.id}-${pickedSpotIdx}`}
                     initial={
@@ -944,9 +1017,10 @@ export function DriftShoreGame() {
                         ? { opacity: 1 }
                         : {
                             opacity: 0,
-                            rotateX: 4,
-                            scale: 0.975,
-                            y: 22,
+                            rotateX: 4.5,
+                            scale: 0.968,
+                            y: 26,
+                            filter: "brightness(0.76)",
                           }
                     }
                     animate={
@@ -956,6 +1030,7 @@ export function DriftShoreGame() {
                             rotateY: 6,
                             x: 24,
                             scale: 0.97,
+                            filter: "brightness(0.85)",
                             transition: {
                               duration: 0.26,
                               ease: [0.22, 1, 0.36, 1],
@@ -968,15 +1043,22 @@ export function DriftShoreGame() {
                             scale: 1,
                             x: 0,
                             y: 0,
+                            filter: "brightness(1)",
                           }
                     }
                     transition={{
-                      duration: reduce ? 0 : 1.15,
+                      duration: reduce ? 0 : 1.25,
                       ease: [0.16, 1, 0.3, 1],
                     }}
                     style={{ transformOrigin: "50% 14%" }}
-                    className="relative flex w-full flex-col"
+                    className="swy-book-leaf-wrap relative flex w-full flex-col"
                   >
+                    {/* Subtle underlying cotton sheet tilted 0.55deg for physical stacked paper shape */}
+                    <div
+                      className="swy-book-leaf-underlay"
+                      aria-hidden="true"
+                    />
+
                     <div
                       ref={parchmentFrameRef}
                       onPointerMove={handleParchmentPointerMove}
@@ -984,33 +1066,35 @@ export function DriftShoreGame() {
                       onClick={() => {
                         if (!revealAllInk) setRevealAllInk(true);
                       }}
-                      className="swy-parchment-frame swy-book-leaf relative z-10 overflow-hidden px-8 py-16 sm:px-16 sm:py-24 md:px-20 md:py-26"
+                      className="swy-parchment-frame swy-book-leaf relative z-10 overflow-hidden px-9 py-16 sm:px-18 sm:py-24 md:px-22 md:py-26"
                       aria-label={
                         isEn
                           ? `Bottle letter chapter for ${pickedProduct.name}`
                           : `${pickedProduct.name} 的瓶中物語書頁`
                       }
                     >
-                      {/* Soft upper-left natural window light preserving crisp paper grain */}
+                      {/* Natural window light & subtly curled paper-corner highlight */}
                       <div
                         className="swy-book-window-light"
                         aria-hidden="true"
                       />
-
-                      {/* Gentle cursor-following natural window sheen */}
+                      <div
+                        className="swy-book-curl-highlight"
+                        aria-hidden="true"
+                      />
                       <div
                         className="swy-parchment-candle-glare"
                         aria-hidden="true"
                       />
 
                       <article className="relative z-10 mx-auto max-w-[28.5rem]">
-                        {/* Classic Book Chapter Header — unhurried contemplative entrance */}
+                        {/* Classic Book Chapter Header — strict monotonic sequence 0 -> 1 -> 2 */}
                         <header className="text-center">
-                          <InkBleedBlock
+                          <SequentialInkBlock
                             as="p"
-                            scrollRootRef={modalScrollRef}
-                            initialDelayMs={380}
-                            canObserveScroll={scrollInkArmed}
+                            order={activeDetails.chapterOrder}
+                            revealedOrder={revealedOrder}
+                            registerRef={registerBlockRef}
                             instant={revealAllInk}
                             reduce={reduce}
                             className="text-[11px] uppercase tracking-[0.28em] text-[#3A332C]"
@@ -1019,52 +1103,51 @@ export function DriftShoreGame() {
                             {isEn
                               ? `— CHAPTER ${activeDetails.chapterWord} —`
                               : `— CHAPTER ${activeDetails.chapterWord} · 第${activeDetails.chapterZh}章 —`}
-                          </InkBleedBlock>
+                          </SequentialInkBlock>
 
-                          <InkBleedBlock
+                          <SequentialInkBlock
                             as="h3"
                             variant="title"
-                            scrollRootRef={modalScrollRef}
-                            initialDelayMs={920}
-                            canObserveScroll={scrollInkArmed}
+                            order={activeDetails.titleOrder}
+                            revealedOrder={revealedOrder}
+                            registerRef={registerBlockRef}
                             instant={revealAllInk}
                             reduce={reduce}
                             className="mt-5 text-[2.1rem] font-normal italic leading-[1.18] tracking-[0.015em] text-[#151311] text-balance sm:text-[2.65rem]"
                             style={{ fontFamily: "var(--font-serif)" }}
                           >
                             {productName(pickedProduct, locale)}
-                          </InkBleedBlock>
+                          </SequentialInkBlock>
 
-                          {activeDetails.descriptor ? (
-                            <InkBleedBlock
+                          {activeDetails.descriptor &&
+                          activeDetails.descriptorOrder >= 0 ? (
+                            <SequentialInkBlock
                               as="p"
-                              scrollRootRef={modalScrollRef}
-                              initialDelayMs={1580}
-                              canObserveScroll={scrollInkArmed}
+                              order={activeDetails.descriptorOrder}
+                              revealedOrder={revealedOrder}
+                              registerRef={registerBlockRef}
                               instant={revealAllInk}
                               reduce={reduce}
                               className="mx-auto mt-5 max-w-[23rem] text-[0.94rem] italic leading-[1.85] text-[#4A4138] text-pretty"
                               style={{ fontFamily: "var(--font-serif)" }}
                             >
                               「{activeDetails.descriptor}」
-                            </InkBleedBlock>
+                            </SequentialInkBlock>
                           ) : null}
                         </header>
 
-                        {/* Opening Story Section — strict top-to-bottom breathing cadence */}
+                        {/* Opening Story Section */}
                         <div
                           className="mt-12 space-y-4 text-justify text-[15.5px] leading-[2.04] tracking-[0.015em] text-[#181512] sm:mt-14 sm:text-[16px]"
                           style={{ fontFamily: "var(--font-serif)" }}
                         >
                           {activeDetails.introParagraphs.map(
                             (paragraph, idx) => (
-                              <InkBleedBlock
+                              <SequentialInkBlock
                                 key={`${pickedProduct.id}-intro-${idx}`}
-                                scrollRootRef={modalScrollRef}
-                                initialDelayMs={
-                                  idx < 3 ? 2200 + idx * 820 : undefined
-                                }
-                                canObserveScroll={scrollInkArmed}
+                                order={activeDetails.introOrders[idx]}
+                                revealedOrder={revealedOrder}
+                                registerRef={registerBlockRef}
                                 instant={revealAllInk}
                                 reduce={reduce}
                                 className={`text-pretty ${
@@ -1076,41 +1159,33 @@ export function DriftShoreGame() {
                                 }`}
                               >
                                 {paragraph}
-                              </InkBleedBlock>
+                              </SequentialInkBlock>
                             )
                           )}
                         </div>
 
                         {/* Literary dinkus (* * *) */}
-                        {activeDetails.introParagraphs.length > 0 &&
-                        activeDetails.bodyParagraphs.length > 0 ? (
-                          <InkBleedBlock
+                        {activeDetails.dinkusOrder >= 0 ? (
+                          <SequentialInkBlock
                             as="p"
-                            scrollRootRef={modalScrollRef}
-                            initialDelayMs={
-                              activeDetails.introParagraphs.length <= 2
-                                ? 2200 +
-                                  activeDetails.introParagraphs.length * 820
-                                : undefined
-                            }
-                            canObserveScroll={scrollInkArmed}
+                            order={activeDetails.dinkusOrder}
+                            revealedOrder={revealedOrder}
+                            registerRef={registerBlockRef}
                             instant={revealAllInk}
                             reduce={reduce}
                             className="my-8 select-none text-center text-[11px] tracking-[0.75em] text-[#5B5146]/70"
                           >
                             * * *
-                          </InkBleedBlock>
+                          </SequentialInkBlock>
                         ) : null}
 
-                        {/* Complete Full Story Body — develops unhurriedly in strict order as you scroll */}
+                        {/* Complete Full Story Body — guaranteed 100% sequential order */}
                         <div
                           className="space-y-4 text-justify text-[15px] leading-[2.06] tracking-[0.015em] text-[#221E1A] sm:text-[15.5px]"
                           style={{ fontFamily: "var(--font-serif)" }}
                         >
                           {activeDetails.bodyParagraphs.map(
                             (paragraph, bIdx) => {
-                              const globalIdx =
-                                activeDetails.introParagraphs.length + bIdx;
                               const isNearEnd =
                                 bIdx >= activeDetails.bodyParagraphs.length - 3;
                               const isPoeticClosingLine =
@@ -1120,15 +1195,11 @@ export function DriftShoreGame() {
                                   : paragraph.length <= 26);
 
                               return (
-                                <InkBleedBlock
+                                <SequentialInkBlock
                                   key={`${pickedProduct.id}-body-${bIdx}`}
-                                  scrollRootRef={modalScrollRef}
-                                  initialDelayMs={
-                                    globalIdx < 3
-                                      ? 2200 + globalIdx * 820
-                                      : undefined
-                                  }
-                                  canObserveScroll={scrollInkArmed}
+                                  order={activeDetails.bodyOrders[bIdx]}
+                                  revealedOrder={revealedOrder}
+                                  registerRef={registerBlockRef}
                                   instant={revealAllInk}
                                   reduce={reduce}
                                   className={
@@ -1144,17 +1215,18 @@ export function DriftShoreGame() {
                                   }
                                 >
                                   {paragraph}
-                                </InkBleedBlock>
+                                </SequentialInkBlock>
                               );
                             }
                           )}
                         </div>
 
-                        {/* Pure Branding Literary Colophon — zero commercial fragrance notes list */}
-                        <InkBleedBlock
+                        {/* Pure Branding Literary Colophon */}
+                        <SequentialInkBlock
                           as="div"
-                          scrollRootRef={modalScrollRef}
-                          canObserveScroll={scrollInkArmed}
+                          order={activeDetails.colophonOrder}
+                          revealedOrder={revealedOrder}
+                          registerRef={registerBlockRef}
                           instant={revealAllInk}
                           reduce={reduce}
                           className="mt-14 pt-6"
@@ -1211,7 +1283,7 @@ export function DriftShoreGame() {
                           >
                             {activeDetails.code}
                           </p>
-                        </InkBleedBlock>
+                        </SequentialInkBlock>
                       </article>
                     </div>
                   </motion.div>
