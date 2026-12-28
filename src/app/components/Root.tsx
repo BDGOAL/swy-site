@@ -2,9 +2,11 @@ import { useLayoutEffect } from "react";
 import { Outlet, useLocation } from "react-router";
 import { CollectionSearchProvider } from "../context/CollectionSearchContext";
 import { DirectionProvider } from "../context/DirectionContext";
+import { DriftShoreModalProvider } from "../context/DriftShoreModalContext";
 import { LanguageProvider, useLanguage } from "../context/LanguageContext";
 import { ThemeProvider } from "../context/ThemeContext";
 import { useShopify } from "../context/ShopifyContext";
+import { DriftShoreGame } from "./DriftShoreGame";
 import { FilmGrainOverlay } from "./FilmGrainOverlay";
 import { NavigationArchive } from "./NavigationArchive";
 import { ShoppingCart } from "./ShoppingCart";
@@ -36,6 +38,7 @@ function RootContent() {
 
       <SiteSeo />
       <ShoppingCart isOpen={isCartOpen} onClose={closeCart} />
+      <DriftShoreGame />
 
       {/* Global Film Grain Overlay */}
       <FilmGrainOverlay />
@@ -56,7 +59,9 @@ export function Root() {
       <ThemeProvider>
         <CollectionSearchProvider>
           <LanguageProvider>
-            <RootContent />
+            <DriftShoreModalProvider>
+              <RootContent />
+            </DriftShoreModalProvider>
           </LanguageProvider>
         </CollectionSearchProvider>
       </ThemeProvider>

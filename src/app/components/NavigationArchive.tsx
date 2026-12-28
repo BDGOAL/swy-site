@@ -1,9 +1,10 @@
 import { useEffect, useState, useRef, useMemo, type MouseEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
-import { Menu, Search, ShoppingBag, X } from 'lucide-react';
+import { ChevronDown, Menu, Search, ShoppingBag, X } from 'lucide-react';
 import { useShopify } from '../context/ShopifyContext';
 import { useCollectionSearch } from '../context/CollectionSearchContext';
+import { useDriftShoreModal } from '../context/DriftShoreModalContext';
 import { useLanguage } from '../context/LanguageContext';
 import { siteCopy } from '../content/siteCopy';
 import { ROUTES } from '../constants/routes';
@@ -111,6 +112,7 @@ export function NavigationArchive() {
   const navigate = useNavigate();
   const { t, locale, localizePath } = useLanguage();
   const { openCart, cartCount, isCartOpen } = useShopify();
+  const { openShoreModal } = useDriftShoreModal();
   const {
     items: searchItems,
     isOpen: searchOpen,
@@ -120,6 +122,8 @@ export function NavigationArchive() {
     setQuery: setSearchQuery,
   } = useCollectionSearch();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [storyMenuOpen, setStoryMenuOpen] = useState(false);
+  const storyMenuRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   /** 0 = full brand presence (hero entry), 1 = quietest framing (immersed in collection) */
   const [navRecess, setNavRecess] = useState(0);
@@ -131,7 +135,26 @@ export function NavigationArchive() {
 
   useEffect(() => {
     setIsMobileMenuOpen(false);
+    setStoryMenuOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (!storyMenuOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (storyMenuRef.current && !storyMenuRef.current.contains(e.target as Node)) {
+        setStoryMenuOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setStoryMenuOpen(false);
+    };
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [storyMenuOpen]);
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1024px)');
@@ -165,9 +188,7 @@ export function NavigationArchive() {
       const y = window.scrollY;
       const vh = window.innerHeight;
       const onHome = location.pathname === '/';
-      const driftDraw = document.getElementById(SECTION_IDS.driftDraw);
-      const archive = document.getElementById(SECTION_IDS.archive);
-      const firstBand = driftDraw || archive;
+      const firstBand = document.getElementById(SECTION_IDS.archive);
 
       let recess = 0;
 
@@ -298,6 +319,13 @@ export function NavigationArchive() {
     }).filter(Boolean) as SearchableCollectionItem[];
   }, [searchItems, locale]);
 
+  const handleOpenShoreFromNav = () => {
+    setStoryMenuOpen(false);
+    setIsMobileMenuOpen(false);
+    closeSearch();
+    openShoreModal();
+  };
+
   const toggleSearchPanel = () => {
     if (searchOpen) {
       closeSearch();
@@ -381,7 +409,7 @@ export function NavigationArchive() {
         }}
       >
       <nav
-        className={`w-full overflow-hidden transition-[background-color,color,border-color] duration-300 ${
+        className={`w-full overflow-visible transition-[background-color,color,border-color] duration-300 ${
           overPaperBand ? 'swy-nav-paper-surface' : ''
         }`}
         style={{
@@ -429,6 +457,100 @@ export function NavigationArchive() {
                     >
                       {link.label}
                     </CollectionLink>
+                  ) : link.landingSectionId === SECTION_IDS.brandDna ? (
+                    <div
+                      key={`${link.to}-${link.label}`}
+                      ref={storyMenuRef}
+                      className="relative"
+                      onMouseEnter={() => setStoryMenuOpen(true)}
+                      onMouseLeave={() => setStoryMenuOpen(false)}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setStoryMenuOpen((prev) => !prev)}
+                        aria-expanded={storyMenuOpen}
+                        aria-haspopup="menu"
+                        className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap text-[11px] uppercase tracking-[0.22em] transition hover:text-[#F4EFE8]"
+                        style={{
+                          fontFamily: 'var(--font-sans)',
+                          color: `rgba(244, 239, 232, ${Math.max(0.74, linkAlpha)})`,
+                        }}
+                      >
+                        <span>{link.label}</span>
+                        <ChevronDown
+                          size={12}
+                          strokeWidth={1.6}
+                          className={`opacity-65 transition-transform duration-200 ${
+                            storyMenuOpen ? 'rotate-180' : ''
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </button>
+
+                      <AnimatePresence>
+                        {storyMenuOpen ? (
+                          <motion.div
+                            initial={{ opacity: 0, y: 6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: 4 }}
+                            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                            className="absolute left-1/2 top-full z-[95] -translate-x-1/2 pt-3"
+                            role="menu"
+                            aria-label={locale === 'en' ? 'Story menu' : '故事選單'}
+                          >
+                            <div className="swy-story-dropdown min-w-[208px] border border-white/14 bg-[#0A0A0A]/96 p-1.5 shadow-[0_18px_42px_rgba(0,0,0,0.58)] backdrop-blur-md">
+                              <LocalizedLink
+                                to={link.to}
+                                role="menuitem"
+                                onClick={(e) => {
+                                  setStoryMenuOpen(false);
+                                  onLandingSectionNav(SECTION_IDS.brandDna)(e);
+                                }}
+                                className="swy-story-dropdown-item flex w-full flex-col gap-0.5 px-3.5 py-2.5 text-left transition-colors hover:bg-white/[0.06]"
+                              >
+                                <span
+                                  className="text-[11px] uppercase tracking-[0.2em] text-[#F2F0ED]"
+                                  style={{ fontFamily: 'var(--font-sans)' }}
+                                >
+                                  {locale === 'en' ? 'Brand Story' : '品牌故事'}
+                                </span>
+                                <span
+                                  className="swy-story-dropdown-sub text-[10px] tracking-[0.06em] text-[#F2F0ED]/50"
+                                  style={{ fontFamily: 'var(--font-sans)' }}
+                                >
+                                  {locale === 'en' ? 'Memory, film & scent' : '氣味、記憶與光影'}
+                                </span>
+                              </LocalizedLink>
+
+                              <div
+                                className="swy-story-dropdown-divider my-1 h-px bg-white/10"
+                                aria-hidden="true"
+                              />
+
+                              <button
+                                type="button"
+                                role="menuitem"
+                                onClick={handleOpenShoreFromNav}
+                                className="swy-story-dropdown-item flex w-full cursor-pointer flex-col gap-0.5 px-3.5 py-2.5 text-left transition-colors hover:bg-white/[0.06]"
+                              >
+                                <span
+                                  className="text-[11px] uppercase tracking-[0.2em] text-[#F2F0ED]"
+                                  style={{ fontFamily: 'var(--font-sans)' }}
+                                >
+                                  {locale === 'en' ? 'Pick a Drift Bottle' : '拾起漂流瓶'}
+                                </span>
+                                <span
+                                  className="swy-story-dropdown-sub text-[10px] tracking-[0.06em] text-[#F2F0ED]/50"
+                                  style={{ fontFamily: 'var(--font-sans)' }}
+                                >
+                                  {locale === 'en' ? 'Unseal a parchment letter' : '潮退之後 · 展讀瓶中信箋'}
+                                </span>
+                              </button>
+                            </div>
+                          </motion.div>
+                        ) : null}
+                      </AnimatePresence>
+                    </div>
                   ) : (
                     <LocalizedLink
                       key={`${link.to}-${link.label}`}
@@ -689,6 +811,48 @@ export function NavigationArchive() {
                       >
                         {link.label}
                       </CollectionLink>
+                    ) : link.landingSectionId === SECTION_IDS.brandDna ? (
+                      <div key={link.label} className="flex flex-col gap-3">
+                        <LocalizedLink
+                          to={link.to}
+                          onClick={(e) => {
+                            setIsMobileMenuOpen(false);
+                            onLandingSectionNav(SECTION_IDS.brandDna)(e);
+                          }}
+                          className="block text-base uppercase tracking-[0.2em] text-[#F2F0ED]/80 transition hover:text-[#F2F0ED]"
+                          style={{ fontFamily: 'var(--font-sans)' }}
+                        >
+                          {link.label}
+                        </LocalizedLink>
+
+                        <div className="ml-1 flex flex-col gap-2.5 border-l border-white/15 pl-4">
+                          <LocalizedLink
+                            to={link.to}
+                            onClick={(e) => {
+                              setIsMobileMenuOpen(false);
+                              onLandingSectionNav(SECTION_IDS.brandDna)(e);
+                            }}
+                            className="inline-flex min-h-[40px] items-center text-[13px] tracking-[0.16em] text-[#F2F0ED]/65 transition hover:text-[#F2F0ED]"
+                            style={{ fontFamily: 'var(--font-sans)' }}
+                          >
+                            {locale === 'en' ? 'Brand Story' : '品牌故事'}
+                          </LocalizedLink>
+
+                          <button
+                            type="button"
+                            onClick={handleOpenShoreFromNav}
+                            className="inline-flex min-h-[44px] cursor-pointer flex-col items-start justify-center text-left transition hover:text-[#F2F0ED]"
+                            style={{ fontFamily: 'var(--font-sans)' }}
+                          >
+                            <span className="text-[13px] tracking-[0.16em] text-[#F2F0ED]/88">
+                              {locale === 'en' ? 'Pick a Drift Bottle' : '拾起漂流瓶'}
+                            </span>
+                            <span className="mt-0.5 text-[11px] tracking-[0.06em] text-[#F2F0ED]/45">
+                              {locale === 'en' ? 'The Shore · Unseal a letter' : '潮退之後 · 展讀瓶中信箋'}
+                            </span>
+                          </button>
+                        </div>
+                      </div>
                     ) : (
                       <LocalizedLink
                         key={link.label}

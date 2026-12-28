@@ -213,26 +213,609 @@ html.swy-theme-switching *::after {
   color: #302E2F !important;
 }
 
-/* Quiet shoreline light shimmer (pure silver-white, zero gold) */
+/* Story dropdown menu adaptation for Silk mode */
+[data-swy-direction="paper"] nav.swy-nav-paper-surface .swy-story-dropdown {
+  background-color: rgba(248, 248, 249, 0.97) !important;
+  border-color: rgba(48, 46, 47, 0.14) !important;
+  box-shadow: 0 18px 42px rgba(48, 46, 47, 0.12) !important;
+}
+
+[data-swy-direction="paper"] nav.swy-nav-paper-surface .swy-story-dropdown-item:hover {
+  background-color: rgba(48, 46, 47, 0.05) !important;
+}
+
+[data-swy-direction="paper"] nav.swy-nav-paper-surface .swy-story-dropdown-sub {
+  color: rgba(73, 72, 81, 0.72) !important;
+}
+
+[data-swy-direction="paper"] nav.swy-nav-paper-surface .swy-story-dropdown-divider {
+  background-color: rgba(48, 46, 47, 0.1) !important;
+}
+
+/* ============================================================================
+   SWY Drift Shore Modal — 3D Tactile Physics, Atmospheric Lighting & Ink-Bleed
+   Grounded in transitions-dev (#6 modal, #18 text reveal, #19 3D card tilt),
+   better-motion (zero-bounce springs, 0.96 press scale), and compositor-only
+   GPU animations (fixing-motion-performance).
+   ========================================================================== */
+
+/* 1. Shoreline 3D Tilt Wrapper & Cursor-Tracked Moonlight Specular Glare */
+.swy-shore-tilt {
+  perspective: 1200px;
+}
+
+.swy-shore-tilt-card {
+  position: relative;
+  transform:
+    rotateX(var(--shore-rx, 0deg))
+    rotateY(var(--shore-ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 920ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.swy-shore-tilt-card.is-tilting {
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.swy-shore-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(
+      circle 140px at var(--shore-gx, 50%) var(--shore-gy, 50%),
+      rgba(248, 248, 249, 0.24) 0%,
+      rgba(248, 248, 249, 0.06) 45%,
+      transparent 78%
+    ),
+    radial-gradient(
+      circle 320px at var(--shore-gx, 50%) var(--shore-gy, 50%),
+      rgba(220, 226, 238, 0.12) 0%,
+      transparent 74%
+    );
+  transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .swy-shore-tilt.is-hover .swy-shore-glare {
+    opacity: 1;
+  }
+}
+
+/* Dual-layer subtle moonlight tide drift over wet black sand */
 @keyframes swy-shore-sheen {
   0%, 100% {
     opacity: 0.06;
-    transform: translate3d(-1.5%, 0, 0);
+    transform: translate3d(-2.5%, 0.5%, 0);
   }
   50% {
-    opacity: 0.14;
-    transform: translate3d(1.5%, 0, 0);
+    opacity: 0.17;
+    transform: translate3d(2.5%, -0.5%, 0);
+  }
+}
+
+@keyframes swy-tide-breath {
+  0%, 100% {
+    opacity: 0.08;
+    transform: translate3d(0, 1.5%, 0) scale(1);
+  }
+  50% {
+    opacity: 0.2;
+    transform: translate3d(0, -1.2%, 0) scale(1.025);
   }
 }
 
 .swy-shore-sheen {
   background: linear-gradient(
-    115deg,
-    transparent 20%,
-    rgba(248, 248, 249, 0.14) 48%,
+    114deg,
+    transparent 18%,
+    rgba(248, 248, 249, 0.16) 46%,
+    rgba(218, 226, 240, 0.08) 54%,
+    transparent 78%
+  );
+  animation: swy-shore-sheen 9.5s ease-in-out infinite;
+}
+
+.swy-tide-caustic {
+  background: radial-gradient(
+    ellipse 75% 36% at 52% 48%,
+    rgba(248, 248, 249, 0.14) 0%,
+    rgba(200, 212, 232, 0.05) 48%,
     transparent 76%
   );
-  animation: swy-shore-sheen 11s ease-in-out infinite;
+  mix-blend-mode: screen;
+  animation: swy-tide-breath 7.5s ease-in-out infinite;
+}
+
+/* Shockwave tide ring bursting out subtly at the exact picked bottle coordinates */
+@keyframes swy-pick-shockwave {
+  0% {
+    opacity: 0.48;
+    transform: translate(-50%, -50%) scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(3.6);
+  }
+}
+
+.swy-pick-shockwave {
+  position: absolute;
+  width: 96px;
+  height: 58px;
+  border-radius: 50%;
+  border: 1px solid rgba(248, 248, 249, 0.42);
+  filter: blur(0.8px);
+  pointer-events: none;
+  animation: swy-pick-shockwave 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* 2. Three-Beat Bottle Ritual — Volumetric Darkroom Stage, Specular Glass & Scent Vapor */
+.swy-ritual-stage {
+  perspective: 1150px;
+  background:
+    radial-gradient(ellipse 68% 64% at 50% 42%, rgba(236, 224, 200, 0.08) 0%, transparent 62%),
+    radial-gradient(ellipse 52% 72% at 50% 18%, rgba(248, 248, 249, 0.08) 0%, rgba(10, 12, 18, 0.56) 58%, rgba(5, 6, 8, 0.92) 100%);
+}
+
+@keyframes swy-glass-sweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(-120%, 0, 0) skewX(-18deg);
+  }
+  30% {
+    opacity: 0.65;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(220%, 0, 0) skewX(-18deg);
+  }
+}
+
+/* Clip glass specular sweep strictly to the real RGBA glass bottle silhouette */
+.swy-glass-sweep-mask {
+  -webkit-mask-image: url("/shore/drift-bottle-glass.webp");
+  mask-image: url("/shore/drift-bottle-glass.webp");
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+.swy-glass-sweep {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 252, 244, 0.44) 46%,
+    rgba(255, 255, 255, 0.16) 62%,
+    transparent 100%
+  );
+  mix-blend-mode: screen;
+  animation: swy-glass-sweep 0.92s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+}
+
+@keyframes swy-scent-wisp {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, 8px, 0) scale(0.45);
+    filter: blur(8px);
+  }
+  28% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -110px, 0) scale(2.15);
+    filter: blur(20px);
+  }
+}
+
+.swy-scent-wisp {
+  position: absolute;
+  left: 50%;
+  top: 14%;
+  width: 72px;
+  height: 72px;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle at 50% 55%,
+    rgba(246, 236, 214, 0.62) 0%,
+    rgba(232, 224, 210, 0.24) 44%,
+    transparent 74%
+  );
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: swy-scent-wisp 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Cork stopper & matching warm-parchment rolled scroll inside the lifted bottle */
+.swy-bottle-cork {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(24, 18, 12, 0.22) 0px,
+      transparent 2px,
+      rgba(255, 244, 224, 0.12) 4px,
+      transparent 6px
+    ),
+    linear-gradient(
+      90deg,
+      #463829 0%,
+      #8b745a 26%,
+      #b69c7c 48%,
+      #776149 78%,
+      #3d2f22 100%
+    );
+  border-radius: 3px 3px 2px 2px;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 246, 228, 0.28),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.5),
+    0 6px 14px rgba(0, 0, 0, 0.6);
+}
+
+.swy-rolled-letter {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(68, 48, 26, 0.36) 0%,
+      transparent 10%,
+      transparent 90%,
+      rgba(68, 48, 26, 0.36) 100%
+    ),
+    linear-gradient(
+      90deg,
+      #8e7552 0%,
+      #cfb994 20%,
+      #f2e6cf 44%,
+      #dcc8a4 70%,
+      #806846 100%
+    );
+  border-radius: 5px;
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.66),
+    inset 0 2px 4px rgba(255, 248, 232, 0.56),
+    inset 0 -2px 6px rgba(58, 42, 24, 0.42);
+}
+
+.swy-rolled-letter::before,
+.swy-rolled-letter::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  height: 7px;
+  border-radius: 50%;
+  background:
+    repeating-radial-gradient(
+      ellipse at 50% 50%,
+      #4a3723 0px,
+      #4a3723 1.2px,
+      #d8c4a2 1.5px,
+      #f1e5ce 2.6px,
+      #8e7452 3.3px
+    );
+  box-shadow: inset 0 0 2.5px rgba(38, 26, 12, 0.72);
+  opacity: 0.96;
+}
+
+.swy-rolled-letter::before {
+  top: -3.5px;
+}
+
+.swy-rolled-letter::after {
+  bottom: -3.5px;
+}
+
+.swy-rolled-letter-twine {
+  background: linear-gradient(
+    90deg,
+    #4c3a28 0%,
+    #967855 48%,
+    #38291b 100%
+  );
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.54);
+}
+
+/* 3. Authentic Physical Full-Length Antique Rag Parchment Scroll (Whole Scroll Scrolls Together) */
+.swy-parchment-stage {
+  perspective: 1450px;
+}
+
+/* True deckled-edge handmade rag parchment sheet — uses RGBA torn-edge WebP + drop-shadow so torn edges float organically */
+.swy-parchment-sheet {
+  position: relative;
+  background-color: transparent;
+  background-image: url("/shore/parchment-texture.webp");
+  background-size: 100% auto;
+  background-repeat: repeat-y;
+  background-position: center top;
+  color: #24190f;
+  filter: drop-shadow(0 28px 64px rgba(0, 0, 0, 0.82))
+    drop-shadow(0 6px 18px rgba(0, 0, 0, 0.52));
+}
+
+/* Soft physical contact shadow cast directly beneath the top paper roll and above the bottom paper roll */
+.swy-parchment-sheet::before,
+.swy-parchment-sheet::after {
+  content: "";
+  position: absolute;
+  left: 2.2%;
+  right: 2.2%;
+  height: 46px;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.swy-parchment-sheet::before {
+  top: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(38, 24, 10, 0.52) 0%,
+    rgba(66, 44, 20, 0.2) 38%,
+    transparent 100%
+  );
+}
+
+.swy-parchment-sheet::after {
+  bottom: 0;
+  background: linear-gradient(
+    0deg,
+    rgba(38, 24, 10, 0.54) 0%,
+    rgba(66, 44, 20, 0.22) 38%,
+    transparent 100%
+  );
+}
+
+/* Real cylindrical rolled-paper endcaps rendered from the same antique rag parchment texture */
+.swy-parchment-roll-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  pointer-events: none;
+  filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.72))
+    drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+}
+
+/* Warm candlelight sheen reacting subtly to cursor position across the parchment */
+.swy-parchment-candle-glare {
+  position: absolute;
+  inset: 0 2%;
+  pointer-events: none;
+  z-index: 8;
+  opacity: 0;
+  mix-blend-mode: soft-light;
+  background: radial-gradient(
+    circle 280px at var(--paper-gx, 50%) var(--paper-gy, 22%),
+    rgba(255, 248, 224, 0.46) 0%,
+    rgba(255, 238, 198, 0.14) 44%,
+    transparent 76%
+  );
+  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .swy-parchment-frame.is-hover .swy-parchment-candle-glare {
+    opacity: 1;
+  }
+}
+
+/* Modal overlay scroller (scrolls the entire physical parchment scroll together) */
+.swy-modal-scroller {
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(242, 240, 237, 0.22) transparent;
+}
+
+.swy-modal-scroller::-webkit-scrollbar {
+  width: 6px;
+}
+
+.swy-modal-scroller::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.swy-modal-scroller::-webkit-scrollbar-thumb {
+  background: rgba(242, 240, 237, 0.2);
+  border-radius: 999px;
+}
+
+.swy-modal-scroller::-webkit-scrollbar-thumb:hover {
+  background: rgba(242, 240, 237, 0.38);
+}
+
+/* Ambient candlelight dust motes floating quietly around the open scroll */
+@keyframes swy-mote-float {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.7);
+  }
+  25% {
+    opacity: var(--mote-alpha, 0.38);
+  }
+  75% {
+    opacity: var(--mote-alpha, 0.38);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--mote-dx, 14px), -42px, 0) scale(1.1);
+  }
+}
+
+.swy-ambient-mote {
+  position: absolute;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    rgba(248, 236, 210, 0.9) 0%,
+    rgba(220, 198, 160, 0.3) 55%,
+    transparent 100%
+  );
+  pointer-events: none;
+  animation: swy-mote-float var(--mote-dur, 7s) ease-in-out var(--mote-delay, 0s) infinite;
+}
+
+/* 4. True Directional Capillary Ink-Bleed VFX Engine */
+/* Liquid mask sweep across the paragraph + wet capillary ink halo settling into rag fibers */
+@keyframes swy-ink-bleed-sweep {
+  0% {
+    opacity: 0;
+    -webkit-mask-position: 100% 0%;
+    mask-position: 100% 0%;
+    filter: blur(4.2px) contrast(1.42) brightness(1.04);
+    text-shadow:
+      0 0 16px rgba(34, 21, 9, 0.78),
+      0 0 5px rgba(52, 34, 16, 0.62);
+    transform: translate3d(0, 6px, 0);
+  }
+  32% {
+    opacity: 0.9;
+    filter: blur(2.1px) contrast(1.24) brightness(0.96);
+    text-shadow:
+      0 0 8px rgba(36, 23, 11, 0.52),
+      0 0 2.5px rgba(48, 30, 14, 0.42);
+  }
+  76% {
+    opacity: 1;
+    -webkit-mask-position: 0% 0%;
+    mask-position: 0% 0%;
+    filter: blur(0.4px) contrast(1.06) brightness(0.99);
+    text-shadow: 0 0 1.6px rgba(36, 24, 12, 0.32);
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    -webkit-mask-position: 0% 0%;
+    mask-position: 0% 0%;
+    filter: blur(0px) contrast(1.01) brightness(1);
+    text-shadow: 0 0 0.45px rgba(38, 26, 14, 0.25);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Title-specific radial ink bloom from center with crisp tracking settle */
+@keyframes swy-ink-title-bloom {
+  0% {
+    opacity: 0;
+    letter-spacing: 0.09em;
+    filter: blur(6px) contrast(1.48);
+    text-shadow:
+      0 0 22px rgba(30, 18, 8, 0.76),
+      0 0 7px rgba(46, 30, 14, 0.58);
+    transform: translate3d(0, 8px, 0) scale(0.98);
+  }
+  48% {
+    opacity: 0.88;
+    filter: blur(1.6px) contrast(1.16);
+    text-shadow: 0 0 7px rgba(34, 22, 10, 0.42);
+  }
+  100% {
+    opacity: 1;
+    letter-spacing: 0.03em;
+    filter: blur(0px) contrast(1);
+    text-shadow: 0 0 0.5px rgba(34, 22, 10, 0.26);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.swy-ink-bleed-item {
+  opacity: 0;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: linear-gradient(
+    108deg,
+    #000 0%,
+    #000 38%,
+    rgba(0, 0, 0, 0.6) 49%,
+    transparent 62%
+  );
+  mask-image: linear-gradient(
+    108deg,
+    #000 0%,
+    #000 38%,
+    rgba(0, 0, 0, 0.6) 49%,
+    transparent 62%
+  );
+  -webkit-mask-size: 300% 100%;
+  mask-size: 300% 100%;
+  -webkit-mask-position: 100% 0%;
+  mask-position: 100% 0%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  will-change: opacity, transform, filter;
+}
+
+.swy-ink-bleed-item.is-inked {
+  animation: swy-ink-bleed-sweep 1.28s cubic-bezier(0.22, 1, 0.36, 1) var(--ink-delay, 0ms) forwards;
+}
+
+.swy-ink-bleed-item--title {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.swy-ink-bleed-item--title.is-inked {
+  animation: swy-ink-title-bloom 1.25s cubic-bezier(0.22, 1, 0.36, 1) var(--ink-delay, 0ms) forwards;
+}
+
+.swy-ink-bleed-item.is-ink-instant {
+  opacity: 1;
+  -webkit-mask-image: none;
+  mask-image: none;
+  filter: none;
+  transform: none;
+  text-shadow: 0 0 0.45px rgba(38, 26, 14, 0.25);
+  animation: none;
+}
+
+/* 5. Tactile Story CTA with specular sweep & learn-more arrow slide */
+.swy-story-cta {
+  position: relative;
+  overflow: hidden;
+  transition:
+    background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 150ms ease-out,
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.swy-story-cta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(243, 231, 211, 0.16) 48%,
+    transparent 76%
+  );
+  transform: translate3d(-120%, 0, 0);
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.swy-story-cta-arrow {
+  display: inline-block;
+  transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .swy-story-cta:hover::before {
+    transform: translate3d(120%, 0, 0);
+  }
+  .swy-story-cta:hover .swy-story-cta-arrow {
+    transform: translateX(4px);
+  }
+  .swy-story-cta:hover {
+    box-shadow: 0 14px 32px rgba(24, 16, 8, 0.32);
+  }
+}
+
+.swy-story-cta:not(:disabled):active {
+  transform: scale(0.96);
 }
 
 .swy-no-scrollbar {
@@ -244,7 +827,24 @@ html.swy-theme-switching *::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .swy-shore-sheen {
+  .swy-shore-sheen,
+  .swy-tide-caustic,
+  .swy-pick-shockwave,
+  .swy-glass-sweep,
+  .swy-scent-wisp,
+  .swy-ambient-mote {
+    animation: none !important;
+  }
+  .swy-shore-tilt-card {
+    transform: none !important;
+    transition: none !important;
+  }
+  .swy-ink-bleed-item {
+    opacity: 1 !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+    filter: none !important;
+    transform: none !important;
     animation: none !important;
   }
 }
