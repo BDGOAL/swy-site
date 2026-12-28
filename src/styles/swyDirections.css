@@ -233,31 +233,23 @@ html.swy-theme-switching *::after {
 }
 
 /* ============================================================================
-   SWY Drift Shore Modal — 3D Tactile Physics, Atmospheric Lighting & Ink-Bleed
-   Grounded in transitions-dev (#6 modal, #18 text reveal, #19 3D card tilt),
-   better-motion (zero-bounce springs, 0.96 press scale), and compositor-only
-   GPU animations (fixing-motion-performance).
+   SWY Drift Shore Modal — 35mm Silver-Halide Darkroom, Tidal Light & Book Leaf
+   Cohesive tactile motion language aligned with SWY Parfums monochrome film
+   editorial aesthetics (zero generic card tilt, zero fantasy sparkle dots).
    ========================================================================== */
 
-/* 1. Shoreline 3D Tilt Wrapper & Cursor-Tracked Moonlight Specular Glare */
-.swy-shore-tilt {
-  perspective: 1200px;
-}
-
-.swy-shore-tilt-card {
-  position: relative;
-  transform:
-    rotateX(var(--shore-rx, 0deg))
-    rotateY(var(--shore-ry, 0deg));
-  transform-style: preserve-3d;
-  transition: transform 920ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.swy-shore-tilt-card.is-tilting {
-  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+/* 1. 35mm Darkroom Lens Pan & Aperture Moonlight (replaces generic e-commerce 3D tilt) */
+.swy-shore-lens-pan {
+  transform: translate3d(var(--lens-x, 0px), var(--lens-y, 0px), 0) scale(1.028);
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 
+.swy-shore-lens-pan.is-tracking {
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Soft silver-halide moonlight aperture following the visitor's gaze across wet black sand */
 .swy-shore-glare {
   position: absolute;
   inset: 0;
@@ -266,45 +258,40 @@ html.swy-theme-switching *::after {
   mix-blend-mode: screen;
   background:
     radial-gradient(
-      circle 140px at var(--shore-gx, 50%) var(--shore-gy, 50%),
-      rgba(248, 248, 249, 0.24) 0%,
-      rgba(248, 248, 249, 0.06) 45%,
+      ellipse 200px 135px at var(--shore-gx, 50%) var(--shore-gy, 50%),
+      rgba(248, 248, 249, 0.16) 0%,
+      rgba(232, 236, 244, 0.05) 46%,
       transparent 78%
-    ),
-    radial-gradient(
-      circle 320px at var(--shore-gx, 50%) var(--shore-gy, 50%),
-      rgba(220, 226, 238, 0.12) 0%,
-      transparent 74%
     );
-  transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (hover: hover) {
-  .swy-shore-tilt.is-hover .swy-shore-glare {
+  .swy-shore-stage.is-hover .swy-shore-glare {
     opacity: 1;
   }
 }
 
-/* Dual-layer subtle moonlight tide drift over wet black sand */
+/* Dual-layer slow moonlight tide breath over wet black sand */
 @keyframes swy-shore-sheen {
   0%, 100% {
-    opacity: 0.06;
-    transform: translate3d(-2.5%, 0.5%, 0);
+    opacity: 0.05;
+    transform: translate3d(-2%, 0.4%, 0);
   }
   50% {
-    opacity: 0.17;
-    transform: translate3d(2.5%, -0.5%, 0);
+    opacity: 0.14;
+    transform: translate3d(2%, -0.4%, 0);
   }
 }
 
 @keyframes swy-tide-breath {
   0%, 100% {
-    opacity: 0.08;
-    transform: translate3d(0, 1.5%, 0) scale(1);
+    opacity: 0.06;
+    transform: translate3d(0, 1.4%, 0) scale(1);
   }
   50% {
-    opacity: 0.2;
-    transform: translate3d(0, -1.2%, 0) scale(1.025);
+    opacity: 0.16;
+    transform: translate3d(0, -1%, 0) scale(1.02);
   }
 }
 
@@ -312,53 +299,57 @@ html.swy-theme-switching *::after {
   background: linear-gradient(
     114deg,
     transparent 18%,
-    rgba(248, 248, 249, 0.16) 46%,
-    rgba(218, 226, 240, 0.08) 54%,
+    rgba(248, 248, 249, 0.14) 47%,
+    rgba(218, 226, 240, 0.06) 54%,
     transparent 78%
   );
-  animation: swy-shore-sheen 9.5s ease-in-out infinite;
+  animation: swy-shore-sheen 10.5s ease-in-out infinite;
 }
 
 .swy-tide-caustic {
   background: radial-gradient(
-    ellipse 75% 36% at 52% 48%,
-    rgba(248, 248, 249, 0.14) 0%,
-    rgba(200, 212, 232, 0.05) 48%,
+    ellipse 74% 34% at 52% 48%,
+    rgba(248, 248, 249, 0.12) 0%,
+    rgba(200, 212, 232, 0.04) 48%,
     transparent 76%
   );
   mix-blend-mode: screen;
-  animation: swy-tide-breath 7.5s ease-in-out infinite;
+  animation: swy-tide-breath 8.2s ease-in-out infinite;
 }
 
-/* Shockwave tide ring bursting out subtly at the exact picked bottle coordinates */
-@keyframes swy-pick-shockwave {
+/* Darkroom shutter exposure flash on bottle pick */
+@keyframes swy-shutter-bloom {
   0% {
-    opacity: 0.48;
-    transform: translate(-50%, -50%) scale(0.35);
+    opacity: 0;
+  }
+  26% {
+    opacity: 0.24;
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(3.6);
   }
 }
 
-.swy-pick-shockwave {
+.swy-shutter-bloom {
   position: absolute;
-  width: 96px;
-  height: 58px;
-  border-radius: 50%;
-  border: 1px solid rgba(248, 248, 249, 0.42);
-  filter: blur(0.8px);
+  inset: 0;
   pointer-events: none;
-  animation: swy-pick-shockwave 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  background: radial-gradient(
+    circle at var(--pick-x, 50%) var(--pick-y, 50%),
+    rgba(248, 246, 240, 0.72) 0%,
+    rgba(248, 248, 249, 0.18) 38%,
+    transparent 74%
+  );
+  mix-blend-mode: screen;
+  animation: swy-shutter-bloom 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* 2. Three-Beat Bottle Ritual — Volumetric Darkroom Stage, Specular Glass & Scent Vapor */
+/* 2. Three-Beat Bottle Ritual — Darkroom Spotlight, Alpha-Masked Glass & Organic Scent Vapor Ribbons */
 .swy-ritual-stage {
   perspective: 1150px;
   background:
-    radial-gradient(ellipse 68% 64% at 50% 42%, rgba(236, 224, 200, 0.08) 0%, transparent 62%),
-    radial-gradient(ellipse 52% 72% at 50% 18%, rgba(248, 248, 249, 0.08) 0%, rgba(10, 12, 18, 0.56) 58%, rgba(5, 6, 8, 0.92) 100%);
+    radial-gradient(ellipse 64% 62% at 50% 42%, rgba(236, 228, 214, 0.07) 0%, transparent 62%),
+    radial-gradient(ellipse 52% 72% at 50% 18%, rgba(248, 248, 249, 0.07) 0%, rgba(9, 11, 15, 0.62) 58%, rgba(5, 6, 8, 0.94) 100%);
 }
 
 @keyframes swy-glass-sweep {
@@ -367,7 +358,7 @@ html.swy-theme-switching *::after {
     transform: translate3d(-120%, 0, 0) skewX(-18deg);
   }
   30% {
-    opacity: 0.65;
+    opacity: 0.6;
   }
   100% {
     opacity: 0;
@@ -375,7 +366,6 @@ html.swy-theme-switching *::after {
   }
 }
 
-/* Clip glass specular sweep strictly to the real RGBA glass bottle silhouette */
 .swy-glass-sweep-mask {
   -webkit-mask-image: url("/shore/drift-bottle-glass.webp");
   mask-image: url("/shore/drift-bottle-glass.webp");
@@ -391,49 +381,108 @@ html.swy-theme-switching *::after {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 252, 244, 0.44) 46%,
-    rgba(255, 255, 255, 0.16) 62%,
+    rgba(255, 253, 248, 0.42) 46%,
+    rgba(255, 255, 255, 0.14) 62%,
     transparent 100%
   );
   mix-blend-mode: screen;
-  animation: swy-glass-sweep 0.92s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+  animation: swy-glass-sweep 0.94s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
 }
 
-@keyframes swy-scent-wisp {
+/* Three silk-like perfume vapor plumes drifting up from the uncorked bottle (replaces fantasy dots) */
+@keyframes swy-vapor-ribbon-a {
   0% {
     opacity: 0;
-    transform: translate3d(-50%, 8px, 0) scale(0.45);
+    transform: translate3d(-50%, 6px, 0) scale(0.45, 0.35) rotate(-4deg);
     filter: blur(8px);
   }
-  28% {
-    opacity: 0.72;
+  26% {
+    opacity: 0.56;
   }
   100% {
     opacity: 0;
-    transform: translate3d(-50%, -110px, 0) scale(2.15);
-    filter: blur(20px);
+    transform: translate3d(-34%, -138px, 0) scale(1.9, 2.35) rotate(8deg);
+    filter: blur(24px);
   }
 }
 
-.swy-scent-wisp {
-  position: absolute;
-  left: 50%;
-  top: 14%;
-  width: 72px;
-  height: 72px;
-  border-radius: 999px;
-  background: radial-gradient(
-    circle at 50% 55%,
-    rgba(246, 236, 214, 0.62) 0%,
-    rgba(232, 224, 210, 0.24) 44%,
-    transparent 74%
-  );
-  mix-blend-mode: screen;
-  pointer-events: none;
-  animation: swy-scent-wisp 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+@keyframes swy-vapor-ribbon-b {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, 10px, 0) scale(0.35, 0.4) rotate(5deg);
+    filter: blur(10px);
+  }
+  32% {
+    opacity: 0.42;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-68%, -118px, 0) scale(1.65, 2.1) rotate(-9deg);
+    filter: blur(26px);
+  }
 }
 
-/* Cork stopper & matching warm-parchment rolled scroll inside the lifted bottle */
+@keyframes swy-vapor-ribbon-c {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, 4px, 0) scale(0.4, 0.4);
+    filter: blur(6px);
+  }
+  22% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-44%, -152px, 0) scale(2.2, 1.85);
+    filter: blur(28px);
+  }
+}
+
+.swy-vapor-ribbon {
+  position: absolute;
+  left: 50%;
+  top: 13%;
+  border-radius: 999px;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.swy-vapor-ribbon--a {
+  width: 64px;
+  height: 92px;
+  background: radial-gradient(
+    ellipse 48% 68% at 50% 58%,
+    rgba(244, 240, 232, 0.52) 0%,
+    rgba(232, 226, 216, 0.18) 46%,
+    transparent 76%
+  );
+  animation: swy-vapor-ribbon-a 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.swy-vapor-ribbon--b {
+  width: 52px;
+  height: 84px;
+  background: radial-gradient(
+    ellipse 45% 65% at 50% 52%,
+    rgba(248, 248, 249, 0.42) 0%,
+    rgba(220, 224, 234, 0.14) 50%,
+    transparent 78%
+  );
+  animation: swy-vapor-ribbon-b 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+}
+
+.swy-vapor-ribbon--c {
+  width: 78px;
+  height: 62px;
+  background: radial-gradient(
+    circle at 50% 55%,
+    rgba(242, 236, 224, 0.38) 0%,
+    transparent 72%
+  );
+  animation: swy-vapor-ribbon-c 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards;
+}
+
+/* Cork stopper & matching ivory cotton-paper rolled letter inside the lifted bottle */
 .swy-bottle-cork {
   background:
     repeating-linear-gradient(
@@ -521,17 +570,15 @@ html.swy-theme-switching *::after {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.54);
 }
 
-/* 3. Literary Hardcover Book Page / Archival Cotton Letter Sheet (NO fake rollers, NO jagged edges) */
+/* 3. Literary Hardcover Book Page / Archival Cotton Letter Sheet */
 .swy-parchment-stage {
   perspective: 1500px;
 }
 
-/* Tactile uncoated book leaf with natural upper-left window light, soft inner spine shadow, and layered page depth */
 .swy-book-leaf {
   position: relative;
   background-color: #ece4d6;
   background-image:
-    /* Soft left inner-spine curve shadow like an open hardcover book leaf */
     linear-gradient(
       90deg,
       rgba(38, 30, 22, 0.19) 0%,
@@ -542,7 +589,6 @@ html.swy-theme-switching *::after {
       rgba(42, 34, 26, 0.06) 96%,
       rgba(32, 25, 18, 0.14) 100%
     ),
-    /* Natural window-light falloff: luminous upper-left easing into warm quiet lower-right shade */
     radial-gradient(
       ellipse 88% 44% at 22% 8%,
       rgba(255, 252, 246, 0.44) 0%,
@@ -561,16 +607,42 @@ html.swy-theme-switching *::after {
   color: #191613;
   border-radius: 2px;
   box-shadow:
-    /* Subtle stacked underlying book leaves at right & bottom edge */
     4px 5px 0 -1px #ddd4c4,
     5px 6px 0 0 rgba(0, 0, 0, 0.28),
     9px 10px 0 -2px #cfc5b3,
-    /* Deep darkroom editorial elevation shadow */
     0 34px 86px rgba(0, 0, 0, 0.72),
     0 10px 26px rgba(0, 0, 0, 0.44),
-    /* Crisp uncoated paper highlight rim */
     inset 0 1px 0 rgba(255, 252, 246, 0.75),
     inset -1px 0 0 rgba(48, 38, 28, 0.12);
+}
+
+/* Soft unroll-memory light shadow that gently flattens out as the extracted paper settles flat */
+@keyframes swy-paper-flatten-shadow {
+  0% {
+    opacity: 0.72;
+    transform: scaleY(1.06);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleY(1);
+  }
+}
+
+.swy-paper-unroll-memory {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9;
+  background: linear-gradient(
+    180deg,
+    rgba(42, 32, 22, 0.24) 0%,
+    transparent 16%,
+    rgba(255, 252, 246, 0.28) 32%,
+    rgba(42, 32, 22, 0.12) 48%,
+    transparent 68%,
+    rgba(42, 32, 22, 0.2) 100%
+  );
+  animation: swy-paper-flatten-shadow 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 /* Soft natural window-light sheen reacting subtly to cursor across the book page */
@@ -593,6 +665,23 @@ html.swy-theme-switching *::after {
 @media (hover: hover) {
   .swy-parchment-frame.is-hover .swy-parchment-candle-glare {
     opacity: 1;
+  }
+}
+
+/* Interactive scent note ink-bloom hover in the book colophon */
+.swy-scent-note-chip {
+  display: inline-block;
+  transition:
+    color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    text-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .swy-scent-note-chip:hover {
+    color: #151311;
+    text-shadow: 0 0 8px rgba(25, 22, 19, 0.22);
+    transform: translateY(-1px);
   }
 }
 
@@ -629,96 +718,63 @@ html.swy-theme-switching *::after {
   background: rgba(242, 240, 237, 0.38);
 }
 
-/* Ambient candlelight dust motes floating quietly around the open scroll */
-@keyframes swy-mote-float {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 12px, 0) scale(0.7);
-  }
-  25% {
-    opacity: var(--mote-alpha, 0.38);
-  }
-  75% {
-    opacity: var(--mote-alpha, 0.38);
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(var(--mote-dx, 14px), -42px, 0) scale(1.1);
-  }
-}
-
-.swy-ambient-mote {
-  position: absolute;
-  border-radius: 999px;
-  background: radial-gradient(
-    circle,
-    rgba(248, 236, 210, 0.9) 0%,
-    rgba(220, 198, 160, 0.3) 55%,
-    transparent 100%
-  );
-  pointer-events: none;
-  animation: swy-mote-float var(--mote-dur, 7s) ease-in-out var(--mote-delay, 0s) infinite;
-}
-
-/* 4. True Directional Letterpress Ink-Bleed VFX Engine */
-/* Liquid mask sweep across the paragraph + wet ink halo settling cleanly into uncoated book paper */
+/* 4. Crisp Letterpress Capillary Ink-Develop VFX Engine */
+/* Snappy, legible directional ink absorption into uncoated book paper (never overly blurry) */
 @keyframes swy-ink-bleed-sweep {
   0% {
     opacity: 0;
     -webkit-mask-position: 100% 0%;
     mask-position: 100% 0%;
-    filter: blur(3.8px) contrast(1.42) brightness(1.04);
+    filter: blur(2.4px) contrast(1.32);
     text-shadow:
-      0 0 14px rgba(20, 17, 14, 0.72),
-      0 0 4px rgba(24, 20, 16, 0.56);
-    transform: translate3d(0, 5px, 0);
+      0 0 11px rgba(20, 17, 14, 0.62),
+      0 0 3px rgba(24, 20, 16, 0.45);
+    transform: translate3d(0, 4px, 0);
   }
-  34% {
-    opacity: 0.92;
-    filter: blur(1.8px) contrast(1.22) brightness(0.97);
-    text-shadow:
-      0 0 7px rgba(20, 17, 14, 0.48),
-      0 0 2px rgba(24, 20, 16, 0.36);
+  38% {
+    opacity: 0.94;
+    filter: blur(0.9px) contrast(1.14);
+    text-shadow: 0 0 4.5px rgba(20, 17, 14, 0.34);
   }
-  78% {
+  80% {
     opacity: 1;
     -webkit-mask-position: 0% 0%;
     mask-position: 0% 0%;
-    filter: blur(0.3px) contrast(1.05) brightness(0.99);
-    text-shadow: 0 0 1.2px rgba(22, 19, 16, 0.26);
+    filter: blur(0px) contrast(1.03);
+    text-shadow: 0 0 0.8px rgba(22, 19, 16, 0.22);
     transform: translate3d(0, 0, 0);
   }
   100% {
     opacity: 1;
     -webkit-mask-position: 0% 0%;
     mask-position: 0% 0%;
-    filter: blur(0px) contrast(1.01) brightness(1);
-    text-shadow: 0 0 0.4px rgba(22, 19, 16, 0.22);
+    filter: blur(0px) contrast(1);
+    text-shadow: 0 0 0.35px rgba(22, 19, 16, 0.18);
     transform: translate3d(0, 0, 0);
   }
 }
 
-/* Title-specific letterpress ink bloom from center with crisp tracking settle */
+/* Title-specific letterpress ink develop with subtle tracking settle */
 @keyframes swy-ink-title-bloom {
   0% {
     opacity: 0;
-    letter-spacing: 0.08em;
-    filter: blur(5.5px) contrast(1.45);
+    letter-spacing: 0.07em;
+    filter: blur(3.5px) contrast(1.35);
     text-shadow:
-      0 0 20px rgba(20, 17, 14, 0.72),
-      0 0 6px rgba(24, 20, 16, 0.54);
-    transform: translate3d(0, 8px, 0) scale(0.985);
+      0 0 16px rgba(20, 17, 14, 0.62),
+      0 0 5px rgba(24, 20, 16, 0.45);
+    transform: translate3d(0, 6px, 0) scale(0.99);
   }
-  48% {
-    opacity: 0.9;
-    filter: blur(1.4px) contrast(1.15);
-    text-shadow: 0 0 6px rgba(20, 17, 14, 0.38);
+  52% {
+    opacity: 0.92;
+    filter: blur(0.8px) contrast(1.1);
+    text-shadow: 0 0 4px rgba(20, 17, 14, 0.3);
   }
   100% {
     opacity: 1;
     letter-spacing: 0.015em;
     filter: blur(0px) contrast(1);
-    text-shadow: 0 0 0.45px rgba(22, 19, 16, 0.22);
+    text-shadow: 0 0 0.4px rgba(22, 19, 16, 0.18);
     transform: translate3d(0, 0, 0) scale(1);
   }
 }
@@ -727,21 +783,21 @@ html.swy-theme-switching *::after {
   opacity: 0;
   mix-blend-mode: multiply;
   -webkit-mask-image: linear-gradient(
-    108deg,
+    102deg,
     #000 0%,
-    #000 38%,
-    rgba(0, 0, 0, 0.6) 49%,
+    #000 40%,
+    rgba(0, 0, 0, 0.62) 50%,
     transparent 62%
   );
   mask-image: linear-gradient(
-    108deg,
+    102deg,
     #000 0%,
-    #000 38%,
-    rgba(0, 0, 0, 0.6) 49%,
+    #000 40%,
+    rgba(0, 0, 0, 0.62) 50%,
     transparent 62%
   );
-  -webkit-mask-size: 300% 100%;
-  mask-size: 300% 100%;
+  -webkit-mask-size: 290% 100%;
+  mask-size: 290% 100%;
   -webkit-mask-position: 100% 0%;
   mask-position: 100% 0%;
   -webkit-mask-repeat: no-repeat;
@@ -750,7 +806,7 @@ html.swy-theme-switching *::after {
 }
 
 .swy-ink-bleed-item.is-inked {
-  animation: swy-ink-bleed-sweep 1.28s cubic-bezier(0.22, 1, 0.36, 1) var(--ink-delay, 0ms) forwards;
+  animation: swy-ink-bleed-sweep 0.94s cubic-bezier(0.22, 1, 0.36, 1) var(--ink-delay, 0ms) forwards;
 }
 
 .swy-ink-bleed-item--title {
@@ -759,7 +815,7 @@ html.swy-theme-switching *::after {
 }
 
 .swy-ink-bleed-item--title.is-inked {
-  animation: swy-ink-title-bloom 1.25s cubic-bezier(0.22, 1, 0.36, 1) var(--ink-delay, 0ms) forwards;
+  animation: swy-ink-title-bloom 0.98s cubic-bezier(0.22, 1, 0.36, 1) var(--ink-delay, 0ms) forwards;
 }
 
 .swy-ink-bleed-item.is-ink-instant {
@@ -768,7 +824,7 @@ html.swy-theme-switching *::after {
   mask-image: none;
   filter: none;
   transform: none;
-  text-shadow: 0 0 0.45px rgba(38, 26, 14, 0.25);
+  text-shadow: 0 0 0.35px rgba(22, 19, 16, 0.18);
   animation: none;
 }
 
@@ -829,13 +885,13 @@ html.swy-theme-switching *::after {
 @media (prefers-reduced-motion: reduce) {
   .swy-shore-sheen,
   .swy-tide-caustic,
-  .swy-pick-shockwave,
+  .swy-shutter-bloom,
   .swy-glass-sweep,
-  .swy-scent-wisp,
-  .swy-ambient-mote {
+  .swy-vapor-ribbon,
+  .swy-paper-unroll-memory {
     animation: none !important;
   }
-  .swy-shore-tilt-card {
+  .swy-shore-lens-pan {
     transform: none !important;
     transition: none !important;
   }

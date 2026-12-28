@@ -38,7 +38,7 @@ interface BottleHotspot {
 
 /**
  * Exact bottle centers calibrated against `public/shore/drift-shore-35mm.webp` (1344x756).
- * Pure silver-halide light focus — zero crosshair frames or artificial circles.
+ * Pure silver-halide moonlight focus — zero crosshairs or artificial rings.
  */
 const SHORE_HOTSPOTS: readonly BottleHotspot[] = [
   { code: "01", x: 15.0, y: 69.0, w: 16.0, h: 16.0 },
@@ -49,34 +49,6 @@ const SHORE_HOTSPOTS: readonly BottleHotspot[] = [
   { code: "06", x: 65.0, y: 49.5, w: 13.5, h: 12.5 },
   { code: "07", x: 77.2, y: 62.5, w: 15.5, h: 14.0 },
   { code: "08", x: 87.2, y: 43.2, w: 13.5, h: 12.5, labelBelow: true },
-] as const;
-
-/** Deterministic scent vapor & cork dust particles emitted at the uncork beat */
-const CORK_PARTICLES = [
-  { id: 1, dx: -44, dy: -88, size: 3.5, delay: 0.04, dur: 0.88, warm: true },
-  { id: 2, dx: -26, dy: -112, size: 2.5, delay: 0.08, dur: 0.96, warm: false },
-  { id: 3, dx: -12, dy: -96, size: 4, delay: 0.02, dur: 0.92, warm: true },
-  { id: 4, dx: 8, dy: -124, size: 3, delay: 0.06, dur: 1.02, warm: false },
-  { id: 5, dx: 24, dy: -102, size: 3.5, delay: 0.03, dur: 0.86, warm: true },
-  { id: 6, dx: 42, dy: -84, size: 2.5, delay: 0.1, dur: 0.94, warm: false },
-  { id: 7, dx: -34, dy: -66, size: 2, delay: 0.12, dur: 0.84, warm: true },
-  { id: 8, dx: 34, dy: -70, size: 2.2, delay: 0.09, dur: 0.88, warm: true },
-  { id: 9, dx: -6, dy: -136, size: 2.4, delay: 0.14, dur: 1.05, warm: false },
-  { id: 10, dx: 16, dy: -78, size: 2.8, delay: 0.05, dur: 0.82, warm: true },
-  { id: 11, dx: -19, dy: -74, size: 2, delay: 0.16, dur: 0.9, warm: false },
-  { id: 12, dx: 4, dy: -64, size: 3, delay: 0.11, dur: 0.85, warm: true },
-] as const;
-
-/** Quiet floating warm dust motes orbiting outside the open parchment */
-const AMBIENT_MOTES = [
-  { id: 1, left: "8%", top: "24%", size: 3, dx: "16px", dur: "8.2s", delay: "0s", alpha: 0.34 },
-  { id: 2, left: "16%", top: "74%", size: 2.5, dx: "-12px", dur: "9.4s", delay: "1.6s", alpha: 0.28 },
-  { id: 3, left: "86%", top: "28%", size: 3.5, dx: "-18px", dur: "7.8s", delay: "0.9s", alpha: 0.36 },
-  { id: 4, left: "92%", top: "66%", size: 2.5, dx: "12px", dur: "8.8s", delay: "2.3s", alpha: 0.26 },
-  { id: 5, left: "24%", top: "14%", size: 2, dx: "10px", dur: "10.2s", delay: "3.1s", alpha: 0.22 },
-  { id: 6, left: "78%", top: "84%", size: 3, dx: "-14px", dur: "9.1s", delay: "1.2s", alpha: 0.3 },
-  { id: 7, left: "6%", top: "52%", size: 2, dx: "18px", dur: "7.4s", delay: "2.8s", alpha: 0.25 },
-  { id: 8, left: "94%", top: "44%", size: 2.2, dx: "-16px", dur: "8.6s", delay: "0.4s", alpha: 0.28 },
 ] as const;
 
 const CHAPTER_WORDS = [
@@ -110,9 +82,8 @@ function splitStoryParagraphs(raw?: string): string[] {
 }
 
 /**
- * Directional capillary ink-bleed block driven by opening rhythm or by
- * IntersectionObserver + scroll reach rooted at the full-modal scroller
- * (so paragraphs ink in smoothly as the entire physical parchment scrolls).
+ * Crisp directional letterpress ink-develop block rooted at the full-modal scroller
+ * so paragraphs absorb naturally into the uncoated book paper as the entire leaf scrolls.
  */
 function InkBleedBlock({
   children,
@@ -212,7 +183,7 @@ function InkBleedBlock({
   const mergedStyle = {
     ...extraStyle,
     "--ink-delay":
-      !reduce && !instant && isInitial ? `${initialDelayMs}ms` : "70ms",
+      !reduce && !instant && isInitial ? `${initialDelayMs}ms` : "60ms",
   } as CSSProperties;
 
   if (as === "div") {
@@ -251,12 +222,12 @@ function InkBleedBlock({
 }
 
 /**
- * Dimensional 4-beat tactile ritual (zero black flash between beats):
- *   shore   -> 8 bottles on 3D-tilting wet black sand with moonlight focus (zero crosshairs/circles)
- *   pickup  -> selected bottle lifts upright in 3D perspective with alpha-masked glass sweep
- *   uncork  -> cork twists with anticipation then pops free, releasing scent vapor & motes
- *   extract -> twine loosens, parchment slides out & pivots horizontal as bottle recedes in DOF
- *   unfurl  -> entire physical deckle-edge rag parchment unrolls and scrolls as one continuous scroll
+ * Cohesive SWY 4-beat tactile ritual (35mm darkroom -> tidal bottle -> hardcover book leaf):
+ *   shore   -> 8 bottles on wet black sand with gentle 35mm lens pan & non-spoiler scent whisper
+ *   pickup  -> darkroom shutter exposure + bottle lifts upright with alpha-masked silver glass glint
+ *   uncork  -> cork loosens with tactile wiggle then pulls free, releasing 3 silk vapor plumes
+ *   extract -> twine unties, cotton letter emerges & blooms into warm paper exposure
+ *   unfurl  -> hardcover book leaf flattens from rolled memory shadow & scrolls as one whole page
  */
 type ShorePhase = "shore" | "pickup" | "uncork" | "extract" | "unfurl";
 
@@ -269,9 +240,10 @@ export function DriftShoreGame() {
   const modalScrollRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
-  const shoreTiltRef = useRef<HTMLDivElement>(null);
-  const shoreCardRef = useRef<HTMLDivElement>(null);
+  const shoreStageRef = useRef<HTMLDivElement>(null);
+  const shorePanRef = useRef<HTMLDivElement>(null);
   const parchmentFrameRef = useRef<HTMLDivElement>(null);
+  const readingThreadRef = useRef<HTMLSpanElement>(null);
   const timersRef = useRef<number[]>([]);
 
   const [tideMapping, setTideMapping] = useState<Product[]>(() =>
@@ -283,7 +255,8 @@ export function DriftShoreGame() {
   const [discoveredSpots, setDiscoveredSpots] = useState<number[]>([]);
   const [revealAllInk, setRevealAllInk] = useState(false);
   const [showScrollCue, setShowScrollCue] = useState(true);
-  const [shockwaveOrigin, setShockwaveOrigin] = useState<{
+  const [isClosingLeaf, setIsClosingLeaf] = useState(false);
+  const [shutterOrigin, setShutterOrigin] = useState<{
     x: number;
     y: number;
     key: number;
@@ -294,7 +267,7 @@ export function DriftShoreGame() {
     timersRef.current = [];
   }, []);
 
-  // Preload shoreline + bottle glass + authentic uncoated book paper leaf
+  // Preload shoreline + glass bottle + uncoated literary book paper texture
   useEffect(() => {
     const assets = [
       "/shore/drift-shore-35mm.webp",
@@ -308,40 +281,41 @@ export function DriftShoreGame() {
     return clearAllTimers;
   }, [clearAllTimers]);
 
-  const resetShoreTilt = useCallback(() => {
-    const wrapper = shoreTiltRef.current;
-    const card = shoreCardRef.current;
-    if (wrapper) wrapper.classList.remove("is-hover");
-    if (card) {
-      card.classList.remove("is-tilting");
-      card.style.setProperty("--shore-rx", "0deg");
-      card.style.setProperty("--shore-ry", "0deg");
+  const resetShorePan = useCallback(() => {
+    const stage = shoreStageRef.current;
+    const pan = shorePanRef.current;
+    if (stage) stage.classList.remove("is-hover");
+    if (pan) {
+      pan.classList.remove("is-tracking");
+      pan.style.setProperty("--lens-x", "0px");
+      pan.style.setProperty("--lens-y", "0px");
     }
   }, []);
 
-  // Pointer-tracked 3D tilt + moonlight glare on flat outer shoreline wrapper (zero re-renders)
+  // Subtle 35mm darkroom camera lens pan & moonlight aperture tracking (zero re-renders)
   const handleShorePointerMove = useCallback(
     (e: ReactPointerEvent<HTMLDivElement>) => {
       if (reduce || phase !== "shore" || e.pointerType === "touch") return;
-      const wrapper = shoreTiltRef.current;
-      const card = shoreCardRef.current;
-      if (!wrapper || !card) return;
-      const rect = wrapper.getBoundingClientRect();
+      const stage = shoreStageRef.current;
+      const pan = shorePanRef.current;
+      if (!stage || !pan) return;
+      const rect = stage.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       const px = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
       const py = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
-      const MAX_DEG = 3.8;
-      wrapper.classList.add("is-hover");
-      card.classList.add("is-tilting");
-      card.style.setProperty("--shore-ry", `${((px - 0.5) * MAX_DEG * 2).toFixed(2)}deg`);
-      card.style.setProperty("--shore-rx", `${((0.5 - py) * MAX_DEG * 2).toFixed(2)}deg`);
-      card.style.setProperty("--shore-gx", `${(px * 100).toFixed(1)}%`);
-      card.style.setProperty("--shore-gy", `${(py * 100).toFixed(1)}%`);
+      const MAX_PAN_X = 11;
+      const MAX_PAN_Y = 6;
+      stage.classList.add("is-hover");
+      pan.classList.add("is-tracking");
+      pan.style.setProperty("--lens-x", `${((0.5 - px) * MAX_PAN_X * 2).toFixed(2)}px`);
+      pan.style.setProperty("--lens-y", `${((0.5 - py) * MAX_PAN_Y * 2).toFixed(2)}px`);
+      stage.style.setProperty("--shore-gx", `${(px * 100).toFixed(1)}%`);
+      stage.style.setProperty("--shore-gy", `${(py * 100).toFixed(1)}%`);
     },
     [reduce, phase]
   );
 
-  // Subtle warm candlelight sheen tracking cursor across the parchment surface (zero re-renders)
+  // Subtle natural window-light sheen tracking cursor across the book page (zero re-renders)
   const handleParchmentPointerMove = useCallback(
     (e: ReactPointerEvent<HTMLDivElement>) => {
       if (reduce || e.pointerType === "touch") return;
@@ -364,22 +338,23 @@ export function DriftShoreGame() {
 
   const handleCloseModal = useCallback(() => {
     clearAllTimers();
-    resetShoreTilt();
+    resetShorePan();
     closeShoreModal();
-  }, [clearAllTimers, resetShoreTilt, closeShoreModal]);
+  }, [clearAllTimers, resetShorePan, closeShoreModal]);
 
-  // Reset ritual stage cleanly whenever modal closes so reopening always starts on the shore
+  // Reset ritual cleanly whenever modal closes so reopening always starts on the quiet shore
   useEffect(() => {
     if (!isOpen) {
       clearAllTimers();
-      resetShoreTilt();
+      resetShorePan();
       setPhase("shore");
       setHoveredIdx(null);
       setRevealAllInk(false);
       setShowScrollCue(true);
-      setShockwaveOrigin(null);
+      setIsClosingLeaf(false);
+      setShutterOrigin(null);
     }
-  }, [isOpen, clearAllTimers, resetShoreTilt]);
+  }, [isOpen, clearAllTimers, resetShorePan]);
 
   // Lock body scroll, manage focus entry & restoration, and bind Escape while modal is open
   useEffect(() => {
@@ -413,42 +388,74 @@ export function DriftShoreGame() {
     };
   }, [isOpen, handleCloseModal]);
 
-  // Reset scroll to top when entering unfurl and toggle bottom scroll cue based on whole-modal scroll
+  // Drive the 1px editorial reading-progress ink thread & scroll cue on whole-modal scroll
   useEffect(() => {
     const scroller = modalScrollRef.current;
     if (!scroller) return;
 
     scroller.scrollTop = 0;
+    if (readingThreadRef.current) {
+      readingThreadRef.current.style.transform = "scaleX(0)";
+    }
     if (phase !== "unfurl") return;
 
-    const updateCue = () => {
-      const remaining =
-        scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
+    let rafId = 0;
+
+    const updateReadingState = () => {
+      const maxScroll = Math.max(1, scroller.scrollHeight - scroller.clientHeight);
+      const progress = Math.min(1, Math.max(0, scroller.scrollTop / maxScroll));
+      const remaining = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
       setShowScrollCue(remaining > 140 && scroller.scrollTop < 120);
+
+      if (readingThreadRef.current) {
+        readingThreadRef.current.style.transform = `scaleX(${progress.toFixed(4)})`;
+      }
     };
 
-    const raf = window.requestAnimationFrame(updateCue);
-    const settledTimer = window.setTimeout(updateCue, 800);
-    scroller.addEventListener("scroll", updateCue, { passive: true });
-    window.addEventListener("resize", updateCue, { passive: true });
+    const onScroll = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(updateReadingState);
+    };
+
+    rafId = requestAnimationFrame(updateReadingState);
+    const settledTimer = window.setTimeout(updateReadingState, 750);
+    scroller.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
     return () => {
-      window.cancelAnimationFrame(raf);
+      cancelAnimationFrame(rafId);
       window.clearTimeout(settledTimer);
-      scroller.removeEventListener("scroll", updateCue);
-      window.removeEventListener("resize", updateCue);
+      scroller.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
     };
   }, [phase, pickedSpotIdx, locale]);
 
+  // Graceful page-turn close transition back to the black-sand shore
   const handleBackToShore = useCallback(() => {
     clearAllTimers();
-    resetShoreTilt();
+    resetShorePan();
+    if (phase === "unfurl" && !reduce) {
+      setIsClosingLeaf(true);
+      const t = window.setTimeout(() => {
+        setIsClosingLeaf(false);
+        setPhase("shore");
+        setHoveredIdx(null);
+        setRevealAllInk(false);
+        setShowScrollCue(true);
+        setShutterOrigin(null);
+        if (modalScrollRef.current) modalScrollRef.current.scrollTop = 0;
+      }, 220);
+      timersRef.current = [t];
+      return;
+    }
+
+    setIsClosingLeaf(false);
     setPhase("shore");
     setHoveredIdx(null);
     setRevealAllInk(false);
     setShowScrollCue(true);
-    setShockwaveOrigin(null);
+    setShutterOrigin(null);
     if (modalScrollRef.current) modalScrollRef.current.scrollTop = 0;
-  }, [clearAllTimers, resetShoreTilt]);
+  }, [clearAllTimers, resetShorePan, phase, reduce]);
 
   const skipToUnfurl = useCallback(() => {
     clearAllTimers();
@@ -459,18 +466,19 @@ export function DriftShoreGame() {
     (spotIdx: number) => {
       if (phase !== "shore") return;
       clearAllTimers();
-      resetShoreTilt();
+      resetShorePan();
       setPickedSpotIdx(spotIdx);
       setHoveredIdx(spotIdx);
       setRevealAllInk(false);
       setShowScrollCue(true);
+      setIsClosingLeaf(false);
       setDiscoveredSpots((prev) =>
         prev.includes(spotIdx) ? prev : [...prev, spotIdx]
       );
 
       const spot = SHORE_HOTSPOTS[spotIdx];
       if (spot && !reduce) {
-        setShockwaveOrigin({ x: spot.x, y: spot.y, key: Date.now() });
+        setShutterOrigin({ x: spot.x, y: spot.y, key: Date.now() });
       }
 
       if (reduce) {
@@ -482,32 +490,33 @@ export function DriftShoreGame() {
 
       const t1 = window.setTimeout(() => {
         setPhase("uncork");
-      }, 520);
+      }, 540);
 
       const t2 = window.setTimeout(() => {
         setPhase("extract");
-      }, 1140);
+      }, 1220);
 
       const t3 = window.setTimeout(() => {
         setPhase("unfurl");
-      }, 1860);
+      }, 1940);
 
       timersRef.current = [t1, t2, t3];
     },
-    [phase, clearAllTimers, resetShoreTilt, reduce]
+    [phase, clearAllTimers, resetShorePan, reduce]
   );
 
   const handleNewTide = useCallback(() => {
     clearAllTimers();
-    resetShoreTilt();
+    resetShorePan();
     setPhase("shore");
     setHoveredIdx(null);
     setPickedSpotIdx(null);
     setDiscoveredSpots([]);
     setRevealAllInk(false);
-    setShockwaveOrigin(null);
+    setIsClosingLeaf(false);
+    setShutterOrigin(null);
     setTideMapping((prev) => shuffleProducts(prev));
-  }, [clearAllTimers, resetShoreTilt]);
+  }, [clearAllTimers, resetShorePan]);
 
   const pickedProduct =
     pickedSpotIdx !== null ? tideMapping[pickedSpotIdx] ?? null : null;
@@ -560,15 +569,17 @@ export function DriftShoreGame() {
     if (phase === "pickup") {
       return isEn
         ? `Lifting bottle ${code} from the tide…`
-        : `正從岸邊拾起漂流瓶 ${code}…`;
+        : `正從潮線拾起漂流瓶 ${code}…`;
     }
     if (phase === "uncork") {
-      return isEn ? "Uncorking the glass neck…" : "輕旋拔塞，解封瓶口…";
+      return isEn
+        ? "Easing the cork — a first breath of scent escapes…"
+        : "輕旋木塞，一縷氣味隨潮氣散出…";
     }
     if (phase === "extract") {
       return isEn
-        ? "Drawing out the rolled parchment…"
-        : "抽出捲好的羊皮紙信…";
+        ? "Unfolding the letter sealed inside…"
+        : "展開瓶中封存的書頁…";
     }
     return "";
   }, [phase, activeSpot?.code, isEn]);
@@ -583,7 +594,7 @@ export function DriftShoreGame() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{
-            duration: reduce ? 0 : 0.32,
+            duration: reduce ? 0 : 0.34,
             ease: [0.22, 1, 0.36, 1],
           }}
           className="swy-keep-dark swy-modal-scroller fixed inset-0 z-[115] overflow-y-auto bg-[#050609]/92 backdrop-blur-[12px]"
@@ -591,49 +602,22 @@ export function DriftShoreGame() {
             if (e.target === e.currentTarget) handleCloseModal();
           }}
         >
-          {/* Ambient candlelight radial depth behind the open parchment */}
+          {/* Quiet darkroom ambient glow (no fantasy floating sparkle dots) */}
           <motion.div
             className="pointer-events-none fixed inset-0"
             aria-hidden="true"
             animate={{
               opacity: isUnfurled ? 1 : isRitualInFlight ? 0.55 : 0.25,
             }}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
             style={{
               background: isUnfurled
-                ? "radial-gradient(ellipse 62% 66% at 50% 42%, rgba(212, 184, 138, 0.14) 0%, rgba(120, 96, 62, 0.05) 46%, transparent 74%)"
-                : "radial-gradient(ellipse 56% 52% at 50% 48%, rgba(248, 248, 249, 0.06) 0%, transparent 70%)",
+                ? "radial-gradient(ellipse 62% 66% at 48% 36%, rgba(232, 224, 210, 0.1) 0%, rgba(140, 128, 112, 0.03) 48%, transparent 76%)"
+                : "radial-gradient(ellipse 56% 52% at 50% 48%, rgba(248, 248, 249, 0.05) 0%, transparent 70%)",
             }}
           />
 
-          {/* Quiet floating atmospheric dust motes around the unfurled manuscript */}
-          {isUnfurled && !reduce ? (
-            <div
-              className="pointer-events-none fixed inset-0 overflow-hidden"
-              aria-hidden="true"
-            >
-              {AMBIENT_MOTES.map((mote) => (
-                <span
-                  key={mote.id}
-                  className="swy-ambient-mote"
-                  style={
-                    {
-                      left: mote.left,
-                      top: mote.top,
-                      width: `${mote.size}px`,
-                      height: `${mote.size}px`,
-                      "--mote-dx": mote.dx,
-                      "--mote-dur": mote.dur,
-                      "--mote-delay": mote.delay,
-                      "--mote-alpha": mote.alpha,
-                    } as CSSProperties
-                  }
-                />
-              ))}
-            </div>
-          ) : null}
-
-          {/* Full-scroll centering stage: Shore is centered; Unfurled parchment scrolls as one whole physical scroll */}
+          {/* Full-scroll stage: Shore centered; Book leaf scrolls as one complete continuous page */}
           <div
             className={`relative z-10 flex min-h-full w-full justify-center px-3 sm:px-6 md:px-8 ${
               isUnfurled
@@ -661,7 +645,7 @@ export function DriftShoreGame() {
               initial={
                 reduce
                   ? false
-                  : { opacity: 0, y: 16, scale: 0.96, filter: "blur(4px)" }
+                  : { opacity: 0, y: 14, scale: 0.97, filter: "blur(3px)" }
               }
               animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
               exit={
@@ -682,91 +666,108 @@ export function DriftShoreGame() {
                 ease: [0.22, 1, 0.36, 1],
               }}
               className={`relative flex w-full flex-col outline-none ${
-                isUnfurled ? "max-w-[740px]" : "max-w-[1060px]"
+                isUnfurled ? "max-w-[700px]" : "max-w-[1060px]"
               }`}
               onMouseDown={(e) => e.stopPropagation()}
             >
-              {/* Quiet modal top bar (sticks gracefully while reading the full-length parchment scroll) */}
+              {/* Quiet modal top bar + 1px editorial reading ink thread when reading the chapter */}
               <div
                 className={
                   isUnfurled
-                    ? "sticky top-0 z-30 -mx-2 mb-4 flex items-center justify-between gap-4 bg-gradient-to-b from-[#050609]/92 via-[#050609]/72 to-transparent px-2 pb-4 pt-2 backdrop-blur-[2px]"
+                    ? "sticky top-0 z-30 -mx-2 mb-5 flex flex-col bg-gradient-to-b from-[#050609]/92 via-[#050609]/76 to-transparent px-2 pb-3 pt-2 backdrop-blur-[3px]"
                     : "mb-3 flex items-start justify-between gap-4 sm:mb-4"
                 }
               >
-                {!isUnfurled ? (
-                  <div className="min-w-0">
-                    <p
-                      className="text-[10px] uppercase tracking-[0.28em] text-[#F2F0ED]/45"
-                      style={{ fontFamily: "var(--font-sans)" }}
-                    >
-                      {isEn ? "The Shore" : "潮退之後"}
-                    </p>
-                    <h2
-                      id="drift-shore-heading"
-                      className="mt-1.5 text-[1.25rem] font-normal leading-[1.3] tracking-[0.02em] text-[#F2F0ED] sm:text-[1.55rem]"
-                      style={{ fontFamily: "var(--font-sans)" }}
-                    >
-                      {isEn
-                        ? "Pick up one bottle from the shore."
-                        : "在岸邊，拾起一支漂流瓶。"}
-                    </h2>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-4">
-                    <h2 id="drift-shore-heading" className="sr-only">
-                      {pickedProduct
-                        ? `${productName(pickedProduct, locale)} — ${
-                            isEn ? "Parchment Letter" : "瓶中羊皮紙信"
-                          }`
-                        : isEn
-                          ? "Parchment Letter"
-                          : "瓶中羊皮紙信"}
-                    </h2>
-                    <button
-                      type="button"
-                      onClick={handleBackToShore}
-                      className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 text-[10.5px] uppercase tracking-[0.22em] text-[#F2F0ED]/72 transition-[color,transform] duration-150 ease-out hover:text-[#F2F0ED] active:scale-[0.96] focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-white/70"
-                      style={{ fontFamily: "var(--font-sans)" }}
-                    >
-                      <span aria-hidden="true">←</span>
-                      <span>{isEn ? "Back to shore" : "回到岸邊"}</span>
-                    </button>
-                  </div>
-                )}
+                <div className="flex w-full items-start justify-between gap-4">
+                  {!isUnfurled ? (
+                    <div className="min-w-0">
+                      <p
+                        className="text-[10px] uppercase tracking-[0.28em] text-[#F2F0ED]/45"
+                        style={{ fontFamily: "var(--font-sans)" }}
+                      >
+                        {isEn ? "The Shore" : "潮退之後"}
+                      </p>
+                      <h2
+                        id="drift-shore-heading"
+                        className="mt-1.5 text-[1.25rem] font-normal leading-[1.3] tracking-[0.02em] text-[#F2F0ED] sm:text-[1.55rem]"
+                        style={{ fontFamily: "var(--font-sans)" }}
+                      >
+                        {isEn
+                          ? "Pick up one bottle from the shore."
+                          : "在岸邊，拾起一支漂流瓶。"}
+                      </h2>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-4">
+                      <h2 id="drift-shore-heading" className="sr-only">
+                        {pickedProduct
+                          ? `${productName(pickedProduct, locale)} — ${
+                              isEn ? "Bottle Chapter" : "瓶中物語書頁"
+                            }`
+                          : isEn
+                            ? "Bottle Chapter"
+                            : "瓶中物語書頁"}
+                      </h2>
+                      <button
+                        type="button"
+                        onClick={handleBackToShore}
+                        className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 text-[10.5px] uppercase tracking-[0.22em] text-[#F2F0ED]/72 transition-[color,transform] duration-150 ease-out hover:text-[#F2F0ED] active:scale-[0.96] focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-white/70"
+                        style={{ fontFamily: "var(--font-sans)" }}
+                      >
+                        <span aria-hidden="true">←</span>
+                        <span>{isEn ? "Back to shore" : "回到岸邊"}</span>
+                      </button>
+                    </div>
+                  )}
 
-                <button
-                  type="button"
-                  onClick={handleCloseModal}
-                  aria-label={isEn ? "Close drift bottle popup" : "關閉漂流瓶彈窗"}
-                  className="inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 border border-white/15 bg-[#0A0C11]/75 px-3 text-[10px] uppercase tracking-[0.2em] text-[#F2F0ED]/82 backdrop-blur-sm transition-[background-color,border-color,color,transform] duration-150 ease-out hover:border-white/35 hover:bg-white/[0.12] hover:text-[#F2F0ED] active:scale-[0.96] focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-white/80"
-                  style={{ fontFamily: "var(--font-sans)" }}
-                >
-                  <span className="hidden sm:inline">
-                    {isEn ? "Close" : "關閉"}
-                  </span>
-                  <X size={15} strokeWidth={1.6} aria-hidden="true" />
-                </button>
+                  <button
+                    type="button"
+                    onClick={handleCloseModal}
+                    aria-label={
+                      isEn ? "Close drift bottle popup" : "關閉漂流瓶彈窗"
+                    }
+                    className="inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 border border-white/15 bg-[#0A0C11]/75 px-3 text-[10px] uppercase tracking-[0.2em] text-[#F2F0ED]/82 backdrop-blur-sm transition-[background-color,border-color,color,transform] duration-150 ease-out hover:border-white/35 hover:bg-white/[0.12] hover:text-[#F2F0ED] active:scale-[0.96] focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-white/80"
+                    style={{ fontFamily: "var(--font-sans)" }}
+                  >
+                    <span className="hidden sm:inline">
+                      {isEn ? "Close" : "關閉"}
+                    </span>
+                    <X size={15} strokeWidth={1.6} aria-hidden="true" />
+                  </button>
+                </div>
+
+                {/* Hairline 1px editorial bookmark ink thread tracking chapter reading progress */}
+                {isUnfurled ? (
+                  <div
+                    className="mt-2.5 h-px w-full overflow-hidden bg-white/[0.08]"
+                    aria-hidden="true"
+                  >
+                    <span
+                      ref={readingThreadRef}
+                      className="block h-full w-full origin-left bg-[#ECE4D6]/65 will-change-transform"
+                      style={{ transform: "scaleX(0)" }}
+                    />
+                  </div>
+                ) : null}
               </div>
 
               {/* ================================================================
-                  Stage 1: Pure Monochrome Shoreline + Physical 3-Beat Ritual
-                  Zero crosshair frames, zero misaligned white circles.
+                  Stage 1: 35mm Silver-Halide Shoreline + Darkroom Bottle Ritual
                  ================================================================ */}
               {!isUnfurled ? (
                 <div className="flex flex-col">
                   <div
-                    ref={shoreTiltRef}
+                    ref={shoreStageRef}
                     onPointerMove={handleShorePointerMove}
-                    onPointerLeave={resetShoreTilt}
-                    className="swy-shore-tilt"
+                    onPointerLeave={resetShorePan}
+                    className="swy-shore-stage border border-white/14 bg-white/[0.03] p-1.5 shadow-[0_38px_100px_rgba(0,0,0,0.8)] sm:p-2.5"
                   >
-                    <div
-                      ref={shoreCardRef}
-                      className="swy-shore-tilt-card border border-white/14 bg-white/[0.03] p-1.5 shadow-[0_38px_100px_rgba(0,0,0,0.8)] sm:p-2.5"
-                    >
-                      <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#06070A]">
-                        {/* Background Shoreline Photograph with Dolly-Zoom lock onto picked bottle */}
+                    <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#06070A]">
+                      {/* Gentle 35mm darkroom camera lens pan wrapper */}
+                      <div
+                        ref={shorePanRef}
+                        className="swy-shore-lens-pan h-full w-full"
+                      >
                         <motion.div
                           className="relative h-full w-full will-change-transform"
                           style={{
@@ -778,8 +779,8 @@ export function DriftShoreGame() {
                             isRitualInFlight && !reduce
                               ? {
                                   scale: 1.24,
-                                  opacity: 0.14,
-                                  filter: "blur(7px) brightness(0.36)",
+                                  opacity: 0.12,
+                                  filter: "blur(7px) brightness(0.34)",
                                 }
                               : {
                                   scale: 1,
@@ -787,7 +788,7 @@ export function DriftShoreGame() {
                                   filter: "blur(0px) brightness(1)",
                                 }
                           }
-                          transition={{ duration: 0.62, ease: EDITORIAL_EASE }}
+                          transition={{ duration: 0.64, ease: EDITORIAL_EASE }}
                         >
                           <img
                             src="/shore/drift-shore-35mm.webp"
@@ -802,7 +803,7 @@ export function DriftShoreGame() {
                             draggable={false}
                           />
 
-                          {/* Dual-layer living tide light + moonlight reflection */}
+                          {/* Dual-layer living tide breath */}
                           <div
                             className="swy-shore-sheen pointer-events-none absolute inset-0"
                             aria-hidden="true"
@@ -812,44 +813,52 @@ export function DriftShoreGame() {
                             aria-hidden="true"
                           />
 
-                          {/* Cursor-tracked moonlight specular glare */}
+                          {/* Soft silver-halide moonlight aperture following visitor's gaze */}
                           <div className="swy-shore-glare" aria-hidden="true" />
 
-                          {/* Pure Silver-Halide Moonlight Spotlight focusing gently onto the hovered bottle */}
+                          {/* Pure Moonlight Darkroom Focus isolating the hovered bottle */}
                           <div
                             className="pointer-events-none absolute inset-0 transition-opacity duration-500"
                             style={{
                               opacity:
-                                !isRitualInFlight && hoveredIdx !== null ? 1 : 0.35,
+                                !isRitualInFlight && hoveredIdx !== null
+                                  ? 1
+                                  : 0.35,
                               background:
                                 !isRitualInFlight &&
                                 hoveredIdx !== null &&
                                 SHORE_HOTSPOTS[hoveredIdx]
-                                  ? `radial-gradient(ellipse 145px 108px at ${SHORE_HOTSPOTS[hoveredIdx].x}% ${SHORE_HOTSPOTS[hoveredIdx].y}%, rgba(248, 248, 249, 0.18) 0%, rgba(248, 248, 249, 0.04) 36%, rgba(5, 6, 9, 0.66) 100%)`
+                                  ? `radial-gradient(ellipse 148px 108px at ${SHORE_HOTSPOTS[hoveredIdx].x}% ${SHORE_HOTSPOTS[hoveredIdx].y}%, rgba(248, 248, 249, 0.18) 0%, rgba(248, 248, 249, 0.04) 36%, rgba(5, 6, 9, 0.68) 100%)`
                                   : "radial-gradient(ellipse 92% 88% at 50% 55%, transparent 56%, rgba(5, 6, 9, 0.44) 100%)",
                             }}
                             aria-hidden="true"
                           />
 
-                          {/* Subtle expanding tide shockwave right when a bottle is picked */}
-                          {shockwaveOrigin ? (
+                          {/* Darkroom silver-halide shutter exposure bloom on bottle pick */}
+                          {shutterOrigin ? (
                             <span
-                              key={shockwaveOrigin.key}
-                              className="swy-pick-shockwave z-20"
-                              style={{
-                                left: `${shockwaveOrigin.x}%`,
-                                top: `${shockwaveOrigin.y}%`,
-                              }}
+                              key={shutterOrigin.key}
+                              className="swy-shutter-bloom z-20"
+                              style={
+                                {
+                                  "--pick-x": `${shutterOrigin.x}%`,
+                                  "--pick-y": `${shutterOrigin.y}%`,
+                                } as CSSProperties
+                              }
                               aria-hidden="true"
                             />
                           ) : null}
 
-                          {/* 8 Clean Calibrated Bottle Hitboxes — Pure poetic typography + hairline light, ZERO crosshairs or circles */}
+                          {/* 8 Clean Calibrated Bottle Hitboxes with non-spoiler Scent Family Whisper */}
                           {phase === "shore"
                             ? SHORE_HOTSPOTS.map((spot, idx) => {
                                 const isHovered = hoveredIdx === idx;
                                 const isDiscovered =
                                   discoveredSpots.includes(idx);
+                                const mappedProduct = tideMapping[idx];
+                                const scentWhisper = mappedProduct
+                                  ? productTheme(mappedProduct, locale)
+                                  : "";
 
                                 return (
                                   <button
@@ -885,38 +894,50 @@ export function DriftShoreGame() {
                                     }}
                                   >
                                     <span
-                                      className={`pointer-events-none absolute left-1/2 flex -translate-x-1/2 flex-col items-center gap-1.5 whitespace-nowrap px-2.5 py-1 transition-[opacity,transform] duration-250 ease-out swy-tnum ${
+                                      className={`pointer-events-none absolute left-1/2 flex -translate-x-1/2 flex-col items-center gap-1 whitespace-nowrap px-2.5 py-1 transition-[opacity,transform] duration-300 ease-out swy-tnum ${
                                         spot.labelBelow
                                           ? "top-[calc(100%+2px)]"
                                           : "bottom-[calc(100%+2px)]"
                                       } ${
                                         isHovered
                                           ? "translate-y-0 opacity-100"
-                                          : "translate-y-1 opacity-0"
+                                          : "translate-y-1.5 opacity-0"
                                       }`}
                                       aria-hidden="true"
                                     >
                                       <span
-                                        className="text-[10px] uppercase tracking-[0.24em] text-[#F8F8F9]"
+                                        className="text-[10px] uppercase tracking-[0.26em] text-[#F8F8F9]"
                                         style={{
                                           fontFamily: "var(--font-sans)",
                                           textShadow:
                                             "0 2px 14px rgba(0, 0, 0, 0.96)",
                                         }}
                                       >
-                                        {spot.code} —{" "}
+                                        NO. {spot.code} —{" "}
                                         {isDiscovered
                                           ? isEn
-                                            ? "Reopen letter"
-                                            : "重展信箋"
+                                            ? "Reopen"
+                                            : "重讀此章"
                                           : isEn
-                                            ? "Pick up bottle"
+                                            ? "Pick up"
                                             : "拾起此瓶"}
                                       </span>
+                                      {scentWhisper ? (
+                                        <span
+                                          className="text-[10.5px] italic tracking-[0.06em] text-[#ECE4D6]/82"
+                                          style={{
+                                            fontFamily: "var(--font-serif)",
+                                            textShadow:
+                                              "0 1px 12px rgba(0, 0, 0, 0.95)",
+                                          }}
+                                        >
+                                          {scentWhisper}
+                                        </span>
+                                      ) : null}
                                       <span
-                                        className={`h-px bg-[#F8F8F9]/60 transition-[width,opacity] duration-300 ease-out ${
+                                        className={`mt-0.5 h-px bg-[#F8F8F9]/55 transition-[width,opacity] duration-350 ease-out ${
                                           isHovered
-                                            ? "w-8 opacity-100"
+                                            ? "w-7 opacity-100"
                                             : "w-0 opacity-0"
                                         }`}
                                       />
@@ -926,280 +947,249 @@ export function DriftShoreGame() {
                               })
                             : null}
                         </motion.div>
+                      </div>
 
-                        {/* 3D Physical 3-Beat Bottle Ritual Overlay */}
-                        {isRitualInFlight ? (
-                          <div
-                            onClick={skipToUnfurl}
-                            role="button"
-                            tabIndex={0}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter" || e.key === " ")
-                                skipToUnfurl();
+                      {/* ======================================================
+                          3-Beat Darkroom Bottle Ritual
+                          Lift -> Uncork (wiggle + 3 silk vapor plumes) -> Paper Exposure Bloom
+                         ====================================================== */}
+                      {isRitualInFlight ? (
+                        <div
+                          onClick={skipToUnfurl}
+                          role="button"
+                          tabIndex={0}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ")
+                              skipToUnfurl();
+                          }}
+                          aria-label={isEn ? "Open chapter now" : "立即展開書頁"}
+                          className="swy-ritual-stage absolute inset-0 z-30 flex cursor-pointer flex-col items-center justify-center overflow-hidden"
+                        >
+                          {/* Silver-halide warm paper exposure bloom right before book leaf appears */}
+                          <motion.div
+                            className="pointer-events-none absolute inset-0"
+                            aria-hidden="true"
+                            initial={{ opacity: 0, scale: 0.75 }}
+                            animate={
+                              phase === "extract"
+                                ? { opacity: 1, scale: 1.25 }
+                                : { opacity: 0.14, scale: 0.85 }
+                            }
+                            transition={{
+                              duration: 0.72,
+                              ease: [0.22, 1, 0.36, 1],
                             }}
-                            aria-label={isEn ? "Open letter now" : "立即展開紙卷"}
-                            className="swy-ritual-stage absolute inset-0 z-30 flex cursor-pointer flex-col items-center justify-center overflow-hidden"
+                            style={{
+                              background:
+                                "radial-gradient(ellipse 68% 72% at 50% 48%, rgba(236, 228, 214, 0.34) 0%, rgba(214, 204, 188, 0.1) 46%, transparent 76%)",
+                            }}
+                          />
+
+                          {/* Grounded darkroom contact shadow */}
+                          <motion.div
+                            className="pointer-events-none absolute bottom-[12%] h-6 w-36 rounded-full bg-black/75 blur-xl"
+                            aria-hidden="true"
+                            initial={{ scale: 1.35, opacity: 0 }}
+                            animate={
+                              phase === "extract"
+                                ? { scale: 0.65, opacity: 0 }
+                                : { scale: 0.92, opacity: 0.72 }
+                            }
+                            transition={{
+                              duration: 0.56,
+                              ease: [0.22, 1, 0.36, 1],
+                            }}
+                          />
+
+                          {/* 3D Bottle & Cotton-Paper Assembly */}
+                          <motion.div
+                            className="relative -mt-4 aspect-[3/4] h-[74%] max-h-[430px] select-none sm:-mt-5 sm:h-[78%]"
+                            style={{ transformStyle: "preserve-3d" }}
+                            initial={{
+                              y: 86,
+                              rotateX: 14,
+                              rotateZ: -9,
+                              scale: 0.76,
+                              opacity: 0,
+                            }}
+                            animate={{
+                              y: 0,
+                              rotateX: 0,
+                              rotateZ: 0,
+                              scale: 1,
+                              opacity: 1,
+                            }}
+                            transition={{
+                              duration: 0.58,
+                              ease: [0.22, 1, 0.36, 1],
+                            }}
                           >
-                            {/* Warm parchment ignition glow blooming right before unfurl */}
+                            {/* 3 Organic Silk Perfume Vapor Plumes drifting out of the uncorked neck */}
+                            {phase === "uncork" || phase === "extract" ? (
+                              <div
+                                className="pointer-events-none absolute inset-0 z-30"
+                                aria-hidden="true"
+                              >
+                                <span className="swy-vapor-ribbon swy-vapor-ribbon--a" />
+                                <span className="swy-vapor-ribbon swy-vapor-ribbon--b" />
+                                <span className="swy-vapor-ribbon swy-vapor-ribbon--c" />
+                              </div>
+                            ) : null}
+
+                            {/* Layer 1: Rolled Ivory Cotton Letter emerging and blooming smoothly toward page width */}
                             <motion.div
-                              className="pointer-events-none absolute inset-0"
-                              aria-hidden="true"
-                              initial={{ opacity: 0, scale: 0.7 }}
-                              animate={
-                                phase === "extract"
-                                  ? { opacity: 1, scale: 1.15 }
-                                  : { opacity: 0.15, scale: 0.85 }
-                              }
-                              transition={{
-                                duration: 0.65,
-                                ease: [0.22, 1, 0.36, 1],
-                              }}
+                              className="swy-rolled-letter absolute left-1/2 z-10 -translate-x-1/2"
                               style={{
-                                background:
-                                  "radial-gradient(circle 220px at 50% 46%, rgba(235, 212, 170, 0.24) 0%, rgba(190, 158, 108, 0.08) 46%, transparent 74%)",
+                                top: "40%",
+                                width: "10.6%",
+                                height: "43%",
+                                transformOrigin: "50% 50%",
                               }}
-                            />
-
-                            {/* Grounded contact shadow establishing real 3D height */}
-                            <motion.div
-                              className="pointer-events-none absolute bottom-[12%] h-6 w-36 rounded-full bg-black/75 blur-xl"
-                              aria-hidden="true"
-                              initial={{ scale: 1.35, opacity: 0 }}
+                              initial={{
+                                y: 0,
+                                rotateZ: -3.5,
+                                scaleX: 1,
+                                scaleY: 1,
+                                opacity: 0.96,
+                              }}
                               animate={
-                                phase === "extract"
-                                  ? { scale: 0.65, opacity: 0 }
-                                  : { scale: 0.92, opacity: 0.72 }
+                                phase === "pickup"
+                                  ? {
+                                      y: 0,
+                                      rotateZ: -3.5,
+                                      scaleX: 1,
+                                      scaleY: 1,
+                                      opacity: 0.96,
+                                    }
+                                  : phase === "uncork"
+                                    ? {
+                                        y: -24,
+                                        rotateZ: 0,
+                                        scaleX: 1,
+                                        scaleY: 1,
+                                        opacity: 1,
+                                      }
+                                    : {
+                                        // Rises out of the glass neck and begins opening outward into the book leaf
+                                        y: "-32%",
+                                        rotateZ: 0,
+                                        scaleX: 4.8,
+                                        scaleY: 1.55,
+                                        opacity: 0.92,
+                                      }
                               }
                               transition={{
-                                duration: 0.56,
-                                ease: [0.22, 1, 0.36, 1],
-                              }}
-                            />
-
-                            {/* 3D Bottle & Parchment Assembly */}
-                            <motion.div
-                              className="relative -mt-4 aspect-[3/4] h-[74%] max-h-[430px] select-none sm:-mt-5 sm:h-[78%]"
-                              style={{ transformStyle: "preserve-3d" }}
-                              initial={{
-                                y: 88,
-                                rotateX: 16,
-                                rotateZ: -11,
-                                scale: 0.74,
-                                opacity: 0,
-                              }}
-                              animate={{
-                                y: 0,
-                                rotateX: 0,
-                                rotateZ: 0,
-                                scale: 1,
-                                opacity: 1,
-                              }}
-                              transition={{
-                                duration: 0.58,
+                                duration: phase === "extract" ? 0.72 : 0.48,
                                 ease: [0.22, 1, 0.36, 1],
                               }}
                             >
-                              {/* Scent vapor plume & cork dust particles emitted right at uncork */}
-                              {phase === "uncork" || phase === "extract" ? (
-                                <div
-                                  className="pointer-events-none absolute inset-0 z-30"
-                                  aria-hidden="true"
-                                >
-                                  <span className="swy-scent-wisp" />
-                                  {CORK_PARTICLES.map((p) => (
-                                    <motion.span
-                                      key={p.id}
-                                      className="absolute left-1/2 top-[15%] rounded-full"
-                                      style={{
-                                        width: `${p.size}px`,
-                                        height: `${p.size}px`,
-                                        backgroundColor: p.warm
-                                          ? "rgba(244, 228, 198, 0.85)"
-                                          : "rgba(248, 248, 249, 0.78)",
-                                        boxShadow: p.warm
-                                          ? "0 0 8px rgba(235, 208, 162, 0.65)"
-                                          : "0 0 8px rgba(248, 248, 249, 0.5)",
-                                      }}
-                                      initial={{
-                                        x: 0,
-                                        y: 0,
-                                        opacity: 0,
-                                        scale: 0.4,
-                                      }}
-                                      animate={{
-                                        x: p.dx,
-                                        y: p.dy,
-                                        opacity: [0, 0.92, 0],
-                                        scale: [0.4, 1.15, 0.5],
-                                      }}
-                                      transition={{
-                                        duration: p.dur,
-                                        delay: p.delay,
-                                        ease: [0.22, 1, 0.36, 1],
-                                      }}
-                                    />
-                                  ))}
-                                </div>
-                              ) : null}
-
-                              {/* Layer 1: Warm Antique Parchment Roll extracting & pivoting cleanly to horizontal */}
-                              <motion.div
-                                className="swy-rolled-letter absolute left-1/2 z-10 -translate-x-1/2"
-                                style={{
-                                  top: "40%",
-                                  width: "10.6%",
-                                  height: "43%",
-                                  transformOrigin: "50% 50%",
+                              <motion.span
+                                className="swy-rolled-letter-twine absolute inset-x-[-1px] top-1/2 h-[3px] -translate-y-1/2"
+                                animate={{
+                                  opacity: phase === "extract" ? 0 : 0.92,
+                                  scaleX: phase === "extract" ? 1.6 : 1,
                                 }}
-                                initial={{
-                                  y: 0,
-                                  rotateZ: -3.5,
-                                  rotateX: 0,
-                                  scaleX: 1,
-                                  scaleY: 1,
-                                  opacity: 0.96,
-                                }}
-                                animate={
-                                  phase === "pickup"
-                                    ? {
-                                        y: 0,
-                                        rotateZ: -3.5,
-                                        rotateX: 0,
-                                        scaleX: 1,
-                                        scaleY: 1,
-                                        opacity: 0.96,
-                                      }
-                                    : phase === "uncork"
-                                      ? {
-                                          y: -26,
-                                          rotateZ: 0,
-                                          rotateX: 0,
-                                          scaleX: 1,
-                                          scaleY: 1,
-                                          opacity: 1,
-                                        }
-                                      : {
-                                          y: "-24%",
-                                          rotateZ: 90,
-                                          rotateX: 10,
-                                          scaleX: 1.12,
-                                          scaleY: 2.55,
-                                          opacity: 1,
-                                        }
-                                }
-                                transition={{
-                                  duration: phase === "extract" ? 0.72 : 0.46,
-                                  ease: [0.22, 1, 0.36, 1],
-                                }}
-                              >
-                                <motion.span
-                                  className="swy-rolled-letter-twine absolute inset-x-[-1px] top-1/2 h-[3px] -translate-y-1/2"
-                                  animate={{
-                                    opacity: phase === "extract" ? 0 : 0.92,
-                                    scaleX: phase === "extract" ? 1.8 : 1,
-                                  }}
-                                  transition={{ duration: 0.3, ease: "easeOut" }}
-                                  aria-hidden="true"
-                                />
-                              </motion.div>
-
-                              {/* Layer 2: True RGBA 35mm Studio Glass Bottle + Alpha-Masked Specular Sweep + DOF Exit */}
-                              <motion.div
-                                className="pointer-events-none relative z-20 h-full w-full overflow-hidden"
-                                initial={{
-                                  y: 0,
-                                  opacity: 0.96,
-                                  scale: 1,
-                                  filter: "blur(0px)",
-                                }}
-                                animate={
-                                  phase === "extract"
-                                    ? {
-                                        y: 118,
-                                        opacity: 0,
-                                        scale: 1.12,
-                                        filter: "blur(6px)",
-                                      }
-                                    : {
-                                        y: 0,
-                                        opacity: 1,
-                                        scale: 1,
-                                        filter: "blur(0px)",
-                                      }
-                                }
-                                transition={{
-                                  duration: phase === "extract" ? 0.62 : 0.38,
-                                  ease: [0.22, 1, 0.36, 1],
-                                }}
-                              >
-                                <img
-                                  src="/shore/drift-bottle-glass.webp"
-                                  alt=""
-                                  aria-hidden="true"
-                                  className="block h-full w-full object-contain"
-                                />
-                                <div
-                                  className="swy-glass-sweep-mask pointer-events-none absolute inset-0 overflow-hidden"
-                                  aria-hidden="true"
-                                >
-                                  <span className="swy-glass-sweep absolute inset-y-[12%] left-0 w-[34%]" />
-                                </div>
-                              </motion.div>
-
-                              {/* Layer 3: Cork Stopper with twist anticipation -> energetic rotational pop */}
-                              <motion.div
-                                className="swy-bottle-cork pointer-events-none absolute left-1/2 z-30 -translate-x-1/2"
-                                style={{
-                                  top: "13.2%",
-                                  width: "11.4%",
-                                  height: "6.4%",
-                                }}
-                                initial={{
-                                  y: 0,
-                                  rotateZ: 0,
-                                  rotateX: 0,
-                                  opacity: 0.96,
-                                }}
-                                animate={
-                                  phase === "pickup"
-                                    ? {
-                                        y: 0,
-                                        rotateZ: 0,
-                                        rotateX: 0,
-                                        opacity: 0.96,
-                                      }
-                                    : {
-                                        y: [0, -7, -118],
-                                        rotateZ: [0, -8, 28],
-                                        rotateX: [0, 8, -22],
-                                        opacity: [0.96, 1, 0],
-                                      }
-                                }
-                                transition={{
-                                  duration: 0.58,
-                                  times: [0, 0.24, 1],
-                                  ease: [0.22, 1, 0.36, 1],
-                                }}
+                                transition={{ duration: 0.28, ease: "easeOut" }}
                                 aria-hidden="true"
                               />
                             </motion.div>
 
-                            <motion.p
-                              key={phase}
-                              initial={{ opacity: 0, y: 6, filter: "blur(3px)" }}
-                              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                            {/* Layer 2: True RGBA 35mm Glass Bottle + Alpha-Masked Specular Glint + DOF Exit */}
+                            <motion.div
+                              className="pointer-events-none relative z-20 h-full w-full overflow-hidden"
+                              initial={{
+                                y: 0,
+                                opacity: 0.96,
+                                scale: 1,
+                                filter: "blur(0px)",
+                              }}
+                              animate={
+                                phase === "extract"
+                                  ? {
+                                      y: 122,
+                                      opacity: 0,
+                                      scale: 1.12,
+                                      filter: "blur(6px)",
+                                    }
+                                  : {
+                                      y: 0,
+                                      opacity: 1,
+                                      scale: 1,
+                                      filter: "blur(0px)",
+                                    }
+                              }
                               transition={{
-                                duration: 0.28,
+                                duration: phase === "extract" ? 0.62 : 0.38,
                                 ease: [0.22, 1, 0.36, 1],
                               }}
-                              className="pointer-events-none absolute bottom-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap text-[10.5px] tracking-[0.22em] text-[#F2F0ED]/80 sm:bottom-5 sm:text-[11px]"
-                              style={{ fontFamily: "var(--font-sans)" }}
                             >
-                              {ritualCaption}
-                            </motion.p>
-                          </div>
-                        ) : null}
-                      </div>
+                              <img
+                                src="/shore/drift-bottle-glass.webp"
+                                alt=""
+                                aria-hidden="true"
+                                className="block h-full w-full object-contain"
+                              />
+                              <div
+                                className="swy-glass-sweep-mask pointer-events-none absolute inset-0 overflow-hidden"
+                                aria-hidden="true"
+                              >
+                                <span className="swy-glass-sweep absolute inset-y-[12%] left-0 w-[34%]" />
+                              </div>
+                            </motion.div>
+
+                            {/* Layer 3: Cork Stopper with realistic twist-loosen wiggle then upward release */}
+                            <motion.div
+                              className="swy-bottle-cork pointer-events-none absolute left-1/2 z-30 -translate-x-1/2"
+                              style={{
+                                top: "13.2%",
+                                width: "11.4%",
+                                height: "6.4%",
+                              }}
+                              initial={{
+                                y: 0,
+                                rotateZ: 0,
+                                rotateX: 0,
+                                opacity: 0.96,
+                              }}
+                              animate={
+                                phase === "pickup"
+                                  ? {
+                                      y: 0,
+                                      rotateZ: 0,
+                                      rotateX: 0,
+                                      opacity: 0.96,
+                                    }
+                                  : {
+                                      y: [0, -3, -9, -120],
+                                      rotateZ: [0, -6, 5, 24],
+                                      rotateX: [0, 6, -4, -20],
+                                      opacity: [0.96, 1, 1, 0],
+                                    }
+                              }
+                              transition={{
+                                duration: 0.66,
+                                times: [0, 0.18, 0.36, 1],
+                                ease: [0.22, 1, 0.36, 1],
+                              }}
+                              aria-hidden="true"
+                            />
+                          </motion.div>
+
+                          <motion.p
+                            key={phase}
+                            initial={{ opacity: 0, y: 5, filter: "blur(2.5px)" }}
+                            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                            transition={{
+                              duration: 0.28,
+                              ease: [0.22, 1, 0.36, 1],
+                            }}
+                            className="pointer-events-none absolute bottom-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap text-[10.5px] tracking-[0.2em] text-[#F2F0ED]/80 sm:bottom-5 sm:text-[11px]"
+                            style={{ fontFamily: "var(--font-sans)" }}
+                          >
+                            {ritualCaption}
+                          </motion.p>
+                        </div>
+                      ) : null}
                     </div>
                   </div>
 
@@ -1212,10 +1202,10 @@ export function DriftShoreGame() {
                       {isRitualInFlight
                         ? isEn
                           ? "Tap anywhere to open immediately."
-                          : "輕點畫面可立即展開紙卷。"
+                          : "輕點畫面可立即展開書頁。"
                         : isEn
-                          ? "Eight bottles rest along the wet black sand. Select any bottle to unseal its parchment letter."
-                          : "八支玻璃瓶落在潮線與黑砂之間，輕點任一支即可拔塞、展開瓶中羊皮紙信。"}
+                          ? "Eight bottles rest along the wet black sand. Select any bottle to unseal its chapter."
+                          : "八支玻璃瓶落在潮線與黑砂之間，輕點任一支即可拔塞、展讀瓶中物語。"}
                     </p>
 
                     <div className="flex items-center gap-5">
@@ -1238,11 +1228,8 @@ export function DriftShoreGame() {
               ) : pickedProduct && activeDetails ? (
                 /* ==============================================================
                    Stage 2: Classic Literary Book Leaf / Archival Cotton Letter
-                   Inspired by fine hardcover novel typography:
-                     — CHAPTER ONE —
-                     Italic Serif Title
-                     Uncoated warm cream paper with window-light falloff
-                   The ENTIRE book leaf scrolls naturally as one continuous page!
+                   Flattens smoothly from rolled-paper memory, scrolls as one whole page,
+                   with crisp letterpress ink develop, interactive scent notes & page-turn exit
                    ============================================================== */
                 <div className="swy-parchment-stage mx-auto w-full max-w-[660px]">
                   <motion.div
@@ -1251,51 +1238,65 @@ export function DriftShoreGame() {
                       reduce
                         ? { opacity: 1 }
                         : {
-                            opacity: 0.84,
-                            rotateX: 7,
-                            rotateY: -2,
-                            scale: 0.95,
-                            y: 18,
+                            opacity: 0.72,
+                            rotateX: 10,
+                            rotateY: -1.8,
+                            scaleX: 0.9,
+                            scaleY: 0.94,
+                            y: 26,
                           }
                     }
-                    animate={{
-                      opacity: 1,
-                      rotateX: 0,
-                      rotateY: 0,
-                      scale: 1,
-                      y: 0,
-                    }}
+                    animate={
+                      isClosingLeaf
+                        ? {
+                            opacity: 0,
+                            rotateY: 7,
+                            x: 24,
+                            scale: 0.97,
+                            transition: {
+                              duration: 0.21,
+                              ease: [0.22, 1, 0.36, 1],
+                            },
+                          }
+                        : {
+                            opacity: 1,
+                            rotateX: 0,
+                            rotateY: 0,
+                            scaleX: 1,
+                            scaleY: 1,
+                            x: 0,
+                            y: 0,
+                          }
+                    }
                     transition={{
-                      duration: reduce ? 0 : 0.78,
+                      duration: reduce ? 0 : 0.82,
                       ease: [0.22, 1, 0.36, 1],
                     }}
-                    style={{ transformOrigin: "50% 10%" }}
+                    style={{ transformOrigin: "50% 16%" }}
                     className="relative flex w-full flex-col"
                   >
-                    <motion.div
+                    <div
                       ref={parchmentFrameRef}
                       onPointerMove={handleParchmentPointerMove}
                       onPointerLeave={handleParchmentPointerLeave}
                       onClick={() => {
                         if (!revealAllInk) setRevealAllInk(true);
                       }}
-                      initial={
-                        reduce
-                          ? false
-                          : { clipPath: "inset(0% 0% 90% 0%)" }
-                      }
-                      animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
-                      transition={{
-                        duration: reduce ? 0 : 1.0,
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
-                      className="swy-parchment-frame swy-book-leaf relative z-10 px-8 py-16 sm:px-16 sm:py-24 md:px-20 md:py-26"
+                      className="swy-parchment-frame swy-book-leaf relative z-10 overflow-hidden px-8 py-16 sm:px-16 sm:py-24 md:px-20 md:py-26"
                       aria-label={
                         isEn
                           ? `Bottle letter chapter for ${pickedProduct.name}`
                           : `${pickedProduct.name} 的瓶中物語書頁`
                       }
                     >
+                      {/* Faint horizontal rolled-paper memory shadow that gently flattens away */}
+                      {!reduce ? (
+                        <div
+                          className="swy-paper-unroll-memory"
+                          aria-hidden="true"
+                        />
+                      ) : null}
+
                       {/* Natural window-light sheen reacting softly to cursor */}
                       <div
                         className="swy-parchment-candle-glare"
@@ -1303,12 +1304,12 @@ export function DriftShoreGame() {
                       />
 
                       <article className="relative z-10 mx-auto max-w-[28.5rem]">
-                        {/* Classic Book Chapter Header: — CHAPTER FIVE — / Italic Serif Title */}
+                        {/* Classic Book Chapter Header */}
                         <header className="text-center">
                           <InkBleedBlock
                             as="p"
                             scrollRootRef={modalScrollRef}
-                            initialDelayMs={180}
+                            initialDelayMs={140}
                             instant={revealAllInk}
                             reduce={reduce}
                             className="text-[11px] uppercase tracking-[0.28em] text-[#3A332C]"
@@ -1323,7 +1324,7 @@ export function DriftShoreGame() {
                             as="h3"
                             variant="title"
                             scrollRootRef={modalScrollRef}
-                            initialDelayMs={330}
+                            initialDelayMs={260}
                             instant={revealAllInk}
                             reduce={reduce}
                             className="mt-5 text-[2.1rem] font-normal italic leading-[1.18] tracking-[0.015em] text-[#151311] text-balance sm:text-[2.65rem]"
@@ -1336,7 +1337,7 @@ export function DriftShoreGame() {
                             <InkBleedBlock
                               as="p"
                               scrollRootRef={modalScrollRef}
-                              initialDelayMs={520}
+                              initialDelayMs={420}
                               instant={revealAllInk}
                               reduce={reduce}
                               className="mx-auto mt-5 max-w-[23rem] text-[0.94rem] italic leading-[1.85] text-[#4A4138] text-pretty"
@@ -1347,7 +1348,7 @@ export function DriftShoreGame() {
                           ) : null}
                         </header>
 
-                        {/* Opening Story Section (first paragraph flush-left like a true printed novel, subsequent paragraphs indented) */}
+                        {/* Opening Story Section */}
                         <div
                           className="mt-12 space-y-4 text-justify text-[15.5px] leading-[2.02] tracking-[0.015em] text-[#181512] sm:mt-14 sm:text-[16px]"
                           style={{ fontFamily: "var(--font-serif)" }}
@@ -1358,7 +1359,7 @@ export function DriftShoreGame() {
                                 key={`${pickedProduct.id}-intro-${idx}`}
                                 scrollRootRef={modalScrollRef}
                                 initialDelayMs={
-                                  idx < 4 ? 760 + idx * 290 : undefined
+                                  idx < 4 ? 620 + idx * 240 : undefined
                                 }
                                 instant={revealAllInk}
                                 reduce={reduce}
@@ -1376,7 +1377,7 @@ export function DriftShoreGame() {
                           )}
                         </div>
 
-                        {/* Literary dinkus (* * *) separating prologue and main chapter body */}
+                        {/* Literary dinkus (* * *) */}
                         {activeDetails.introParagraphs.length > 0 &&
                         activeDetails.bodyParagraphs.length > 0 ? (
                           <InkBleedBlock
@@ -1384,8 +1385,8 @@ export function DriftShoreGame() {
                             scrollRootRef={modalScrollRef}
                             initialDelayMs={
                               activeDetails.introParagraphs.length <= 3
-                                ? 760 +
-                                  activeDetails.introParagraphs.length * 290
+                                ? 620 +
+                                  activeDetails.introParagraphs.length * 240
                                 : undefined
                             }
                             instant={revealAllInk}
@@ -1396,7 +1397,7 @@ export function DriftShoreGame() {
                           </InkBleedBlock>
                         ) : null}
 
-                        {/* Complete Full Story Body (100% preserved, classic literary indentation + letterpress ink bleed) */}
+                        {/* Complete Full Story Body */}
                         <div
                           className="space-y-4 text-justify text-[15px] leading-[2.04] tracking-[0.015em] text-[#221E1A] sm:text-[15.5px]"
                           style={{ fontFamily: "var(--font-serif)" }}
@@ -1419,7 +1420,7 @@ export function DriftShoreGame() {
                                   scrollRootRef={modalScrollRef}
                                   initialDelayMs={
                                     globalIdx < 4
-                                      ? 760 + globalIdx * 290
+                                      ? 620 + globalIdx * 240
                                       : undefined
                                   }
                                   instant={revealAllInk}
@@ -1443,7 +1444,7 @@ export function DriftShoreGame() {
                           )}
                         </div>
 
-                        {/* Book Colophon Signature & Single Primary Action */}
+                        {/* Book Colophon Signature with Interactive Scent Note Touches */}
                         <InkBleedBlock
                           as="div"
                           scrollRootRef={modalScrollRef}
@@ -1462,15 +1463,40 @@ export function DriftShoreGame() {
                             {activeDetails.family ||
                             activeDetails.notesList.length > 0 ? (
                               <p
-                                className="mt-2 text-[11px] leading-[1.7] tracking-[0.09em] text-[#5F554A]"
+                                className="mt-2.5 flex flex-wrap items-center justify-end gap-x-1.5 gap-y-1 text-[11px] leading-[1.7] tracking-[0.09em] text-[#5F554A]"
                                 style={{ fontFamily: "var(--font-sans)" }}
                               >
-                                {[
-                                  activeDetails.family,
-                                  activeDetails.notesList.join(" · "),
-                                ]
-                                  .filter(Boolean)
-                                  .join("  —  ")}
+                                {activeDetails.family ? (
+                                  <span>{activeDetails.family}</span>
+                                ) : null}
+                                {activeDetails.family &&
+                                activeDetails.notesList.length > 0 ? (
+                                  <span
+                                    className="opacity-45"
+                                    aria-hidden="true"
+                                  >
+                                    —
+                                  </span>
+                                ) : null}
+                                {activeDetails.notesList.map((note, nIdx) => (
+                                  <span
+                                    key={`${note}-${nIdx}`}
+                                    className="inline-flex items-center gap-1.5"
+                                  >
+                                    <span className="swy-scent-note-chip cursor-default">
+                                      {note}
+                                    </span>
+                                    {nIdx <
+                                    activeDetails.notesList.length - 1 ? (
+                                      <span
+                                        className="opacity-40"
+                                        aria-hidden="true"
+                                      >
+                                        ·
+                                      </span>
+                                    ) : null}
+                                  </span>
+                                ))}
                               </p>
                             ) : null}
                           </div>
@@ -1511,7 +1537,6 @@ export function DriftShoreGame() {
                             </button>
                           </div>
 
-                          {/* Quiet classic book page folio number */}
                           <p
                             className="mt-10 select-none text-center text-[11px] tracking-[0.22em] text-[#6E6459]/75 swy-tnum"
                             style={{ fontFamily: "var(--font-serif)" }}
@@ -1521,7 +1546,7 @@ export function DriftShoreGame() {
                           </p>
                         </InkBleedBlock>
                       </article>
-                    </motion.div>
+                    </div>
                   </motion.div>
 
                   {/* Floating subtle scroll hint at viewport bottom — disappears once reader starts scrolling */}
