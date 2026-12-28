@@ -70,18 +70,19 @@ function useHeroEndShoreTrigger() {
 
       const y = window.scrollY;
       const vh = window.innerHeight;
-      const archiveTop = archiveEl.offsetTop;
+      const rect = archiveEl.getBoundingClientRect();
 
       // Record that the visitor actually traveled through the Hero first
-      if (y > 60 && y < archiveTop - vh * 0.2) {
+      if (y > 60 && rect.top > vh * 0.2) {
         hasScrolledInHeroRef.current = true;
       }
 
       // Right as the Hero ends and the shoreline meets the collection
       if (
         (hasScrolledInHeroRef.current || startedAtHeroRef.current) &&
-        y >= archiveTop - vh * 0.16 &&
-        y <= archiveTop + vh * 0.95
+        y > 120 &&
+        rect.top <= vh * 0.32 &&
+        rect.top >= -vh * 0.95
       ) {
         triggeredRef.current = true;
         try {
