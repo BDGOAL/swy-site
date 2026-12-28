@@ -180,6 +180,7 @@ export function DriftShoreGame() {
   const dialogRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const shoreStageRef = useRef<HTMLDivElement>(null);
+  const shorePanRef = useRef<HTMLDivElement>(null);
   const parchmentFrameRef = useRef<HTMLDivElement>(null);
   const blockElsRef = useRef<(HTMLElement | null)[]>([]);
   const timersRef = useRef<number[]>([]);
@@ -194,6 +195,7 @@ export function DriftShoreGame() {
   const [revealAllInk, setRevealAllInk] = useState(false);
   const [showScrollCue, setShowScrollCue] = useState(true);
   const [isClosingLeaf, setIsClosingLeaf] = useState(false);
+  const [shorePanProgress, setShorePanProgress] = useState(0.5);
 
   // Monotonic strictly-ordered ink reveal state: revealedOrder advances +1 strictly up to maxVisibleOrder
   const [revealedOrder, setRevealedOrder] = useState(-1);
@@ -287,6 +289,29 @@ export function DriftShoreGame() {
       blockElsRef.current = [];
     }
   }, [isOpen, clearAllTimers, resetShoreHover]);
+
+  // Center the mobile panoramic shoreline whenever returning to the shore stage
+  useEffect(() => {
+    if (!isOpen || phase !== "shore") return;
+    const raf = window.requestAnimationFrame(() => {
+      const pan = shorePanRef.current;
+      if (!pan) return;
+      const maxScroll = pan.scrollWidth - pan.clientWidth;
+      if (maxScroll > 4) {
+        pan.scrollLeft = Math.round(maxScroll * 0.48);
+        setShorePanProgress(0.48);
+      }
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [isOpen, phase]);
+
+  const handleShorePanScroll = useCallback(() => {
+    const pan = shorePanRef.current;
+    if (!pan) return;
+    const maxScroll = pan.scrollWidth - pan.clientWidth;
+    if (maxScroll <= 0) return;
+    setShorePanProgress(Math.min(1, Math.max(0, pan.scrollLeft / maxScroll)));
+  }, []);
 
   // Lock body scroll, manage focus entry & restoration, and bind Escape while modal is open
   useEffect(() => {
@@ -629,10 +654,10 @@ export function DriftShoreGame() {
 
           {/* Full-scroll centering stage */}
           <div
-            className={`relative z-10 flex min-h-full w-full justify-center px-2.5 sm:px-6 md:px-8 ${
+            className={`relative z-10 flex min-h-full w-full justify-center ${
               isUnfurled
-                ? "items-start pb-20 pt-2.5 sm:pb-28 sm:pt-5"
-                : "items-center py-4 sm:py-8"
+                ? "items-start px-2.5 pb-20 pt-2.5 sm:px-6 sm:pb-28 sm:pt-5 md:px-8"
+                : "items-center px-0 py-4 sm:px-6 sm:py-8 md:px-8"
             }`}
             style={{
               paddingTop: isUnfurled
@@ -689,7 +714,7 @@ export function DriftShoreGame() {
                 className={
                   isUnfurled
                     ? "sticky top-0 z-30 -mx-2 mb-3 flex items-center justify-between gap-3 bg-gradient-to-b from-[#050609]/92 via-[#050609]/76 to-transparent px-2 pb-2.5 pt-1.5 backdrop-blur-[2px] sm:mb-5 sm:gap-4 sm:pb-4 sm:pt-2"
-                    : `mb-3 flex items-start justify-between gap-3 sm:mb-4 sm:gap-4 ${
+                    : `mb-4 flex items-start justify-between gap-3 px-5 sm:mb-4 sm:gap-4 sm:px-0 ${
                         isTransitioning ? "pointer-events-none" : ""
                       }`
                 }
@@ -697,14 +722,14 @@ export function DriftShoreGame() {
                 {!isUnfurled ? (
                   <div className="min-w-0">
                     <p
-                      className="text-[10px] uppercase tracking-[0.28em] text-[#F2F0ED]/45"
+                      className="text-[10px] uppercase tracking-[0.3em] text-[#F2F0ED]/45"
                       style={{ fontFamily: "var(--font-sans)" }}
                     >
                       {isEn ? "The Shore" : "潮退之後"}
                     </p>
                     <h2
                       id="drift-shore-heading"
-                      className="mt-1 text-[1.18rem] font-normal leading-[1.3] tracking-[0.02em] text-[#F2F0ED] text-balance sm:mt-1.5 sm:text-[1.55rem]"
+                      className="mt-1.5 text-[1.28rem] font-normal leading-[1.3] tracking-[0.02em] text-[#F2F0ED] text-balance sm:text-[1.55rem]"
                       style={{ fontFamily: "var(--font-sans)" }}
                     >
                       {isEn
@@ -741,18 +766,24 @@ export function DriftShoreGame() {
                   aria-label={
                     isEn ? "Close drift bottle popup" : "關閉漂流瓶彈窗"
                   }
-                  className="swy-tap-clean inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 border border-white/15 bg-[#0A0C11]/75 px-3 text-[10px] uppercase tracking-[0.2em] text-[#F2F0ED]/82 backdrop-blur-sm transition-[background-color,border-color,color,transform] duration-150 ease-out hover:border-white/35 hover:bg-white/[0.12] hover:text-[#F2F0ED] active:scale-[0.96] focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-white/80"
+                  className={`swy-tap-clean inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 text-[10px] uppercase tracking-[0.2em] text-[#F2F0ED]/78 transition-[background-color,border-color,color,transform] duration-150 ease-out hover:text-[#F2F0ED] active:scale-[0.95] focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-white/80 sm:border sm:border-white/15 sm:bg-[#0A0C11]/75 sm:px-3 sm:backdrop-blur-sm sm:hover:border-white/35 sm:hover:bg-white/[0.12] ${
+                    isUnfurled
+                      ? "border border-white/12 bg-[#0A0C11]/65 px-2.5 backdrop-blur-sm"
+                      : "-mr-2 border-0 bg-transparent px-2"
+                  }`}
                   style={{ fontFamily: "var(--font-sans)" }}
                 >
                   <span className="hidden sm:inline">
                     {isEn ? "Close" : "關閉"}
                   </span>
-                  <X size={15} strokeWidth={1.6} aria-hidden="true" />
+                  <X size={17} strokeWidth={1.45} aria-hidden="true" />
                 </button>
               </motion.div>
 
               {/* ================================================================
                   Stage 1: Calm 35mm Monochrome Shoreline -> Borderless Darkroom Cut
+                  Mobile: Full-bleed panoramic shoreline (pan & tap real bottles directly, zero boxy buttons)
+                  Desktop: Framed 16:9 darkroom photograph
                  ================================================================ */}
               {!isUnfurled ? (
                 <div className="flex flex-col">
@@ -760,169 +791,199 @@ export function DriftShoreGame() {
                     ref={shoreStageRef}
                     onPointerMove={handleShorePointerMove}
                     onPointerLeave={resetShoreHover}
-                    className={`swy-shore-stage p-1.5 transition-[border-color,background-color,box-shadow] duration-700 sm:p-2.5 ${
+                    className={`swy-shore-stage transition-[border-color,background-color,box-shadow] duration-700 ${
                       isTransitioning
-                        ? "border border-transparent bg-transparent shadow-none"
-                        : "border border-white/14 bg-white/[0.03] shadow-[0_38px_100px_rgba(0,0,0,0.82)]"
+                        ? "border-0 bg-transparent p-0 shadow-none sm:border sm:border-transparent sm:p-2.5"
+                        : "border-0 bg-transparent p-0 shadow-none sm:border sm:border-white/14 sm:bg-white/[0.03] sm:p-2.5 sm:shadow-[0_38px_100px_rgba(0,0,0,0.82)]"
                     }`}
                   >
-                    <div className="relative aspect-[16/9] w-full overflow-hidden bg-transparent">
-                      {/* Real 35mm Black-Sand Shoreline Photograph — slow cinema dolly dissolve into darkroom */}
-                      <motion.div
-                        className="relative h-full w-full will-change-transform"
-                        style={{
-                          transformOrigin: activeSpot
-                            ? `${activeSpot.x}% ${activeSpot.y}%`
-                            : "50% 50%",
-                        }}
-                        animate={
-                          phase === "approach" && !reduce
-                            ? {
-                                scale: 1.32,
-                                opacity: 0.36,
-                                filter: "blur(3px) brightness(0.55)",
-                              }
-                            : (phase === "prelude" ||
-                                  phase === "preludeFade") &&
-                                !reduce
-                              ? {
-                                  scale: 1.44,
-                                  opacity: 0,
-                                  filter: "blur(8px) brightness(0.2)",
-                                }
-                              : {
-                                  scale: 1,
-                                  opacity: 1,
-                                  filter: "blur(0px) brightness(1)",
-                                }
-                        }
-                        transition={{
-                          duration: phase === "approach" ? 0.92 : 0.78,
-                          ease: EDITORIAL_EASE,
-                        }}
+                    <div className="relative w-full overflow-hidden bg-transparent sm:aspect-[16/9]">
+                      {/* Horizontal pan scroller on mobile (<640px) so the 35mm shoreline fills the screen and every bottle is large & effortless to tap */}
+                      <div
+                        ref={shorePanRef}
+                        onScroll={handleShorePanScroll}
+                        className="swy-no-scrollbar relative h-[54svh] min-h-[340px] max-h-[450px] w-full overflow-x-auto overflow-y-hidden touch-pan-x sm:h-full sm:min-h-0 sm:max-h-none sm:overflow-hidden"
+                        style={{ WebkitOverflowScrolling: "touch" }}
                       >
-                        <img
-                          src="/shore/drift-shore-35mm.webp"
-                          alt={
-                            isEn
-                              ? "Eight clear glass message bottles resting on wet volcanic black sand"
-                              : "八支玻璃漂流瓶散落在濕潤黑砂岸邊的黑白銀鹽攝影"
-                          }
-                          width={1344}
-                          height={756}
-                          className="block h-full w-full select-none object-cover object-center [filter:grayscale(0.92)_contrast(1.08)_brightness(0.92)]"
-                          draggable={false}
-                        />
-
-                        <div
-                          className="swy-shore-sheen pointer-events-none absolute inset-0"
-                          aria-hidden="true"
-                        />
-
-                        <div className="swy-shore-glare" aria-hidden="true" />
-
-                        {/* Pure Darkroom Moonlight Spotlight focusing onto the hovered bottle */}
-                        <div
-                          className="pointer-events-none absolute inset-0 transition-opacity duration-700"
+                        {/* Real 35mm Black-Sand Shoreline Photograph — slow cinema dolly dissolve into darkroom */}
+                        <motion.div
+                          className="relative aspect-[16/9] h-full shrink-0 will-change-transform sm:w-full"
                           style={{
-                            opacity:
-                              !isTransitioning && hoveredIdx !== null
-                                ? 1
-                                : 0.35,
-                            background:
-                              !isTransitioning &&
-                              hoveredIdx !== null &&
-                              SHORE_HOTSPOTS[hoveredIdx]
-                                ? `radial-gradient(ellipse 148px 108px at ${SHORE_HOTSPOTS[hoveredIdx].x}% ${SHORE_HOTSPOTS[hoveredIdx].y}%, rgba(248, 248, 249, 0.18) 0%, rgba(248, 248, 249, 0.04) 36%, rgba(5, 6, 9, 0.68) 100%)`
-                                : "radial-gradient(ellipse 92% 88% at 50% 55%, transparent 56%, rgba(5, 6, 9, 0.44) 100%)",
+                            transformOrigin: activeSpot
+                              ? `${activeSpot.x}% ${activeSpot.y}%`
+                              : "50% 50%",
                           }}
-                          aria-hidden="true"
-                        />
+                          animate={
+                            phase === "approach" && !reduce
+                              ? {
+                                  scale: 1.32,
+                                  opacity: 0.36,
+                                  filter: "blur(3px) brightness(0.55)",
+                                }
+                              : (phase === "prelude" ||
+                                    phase === "preludeFade") &&
+                                  !reduce
+                                ? {
+                                    scale: 1.44,
+                                    opacity: 0,
+                                    filter: "blur(8px) brightness(0.2)",
+                                  }
+                                : {
+                                    scale: 1,
+                                    opacity: 1,
+                                    filter: "blur(0px) brightness(1)",
+                                  }
+                          }
+                          transition={{
+                            duration: phase === "approach" ? 0.92 : 0.78,
+                            ease: EDITORIAL_EASE,
+                          }}
+                        >
+                          <img
+                            src="/shore/drift-shore-35mm.webp"
+                            alt={
+                              isEn
+                                ? "Eight clear glass message bottles resting on wet volcanic black sand"
+                                : "八支玻璃漂流瓶散落在濕潤黑砂岸邊的黑白銀鹽攝影"
+                            }
+                            width={1344}
+                            height={756}
+                            className="block h-full w-full select-none object-cover object-center [filter:grayscale(0.92)_contrast(1.08)_brightness(0.92)]"
+                            draggable={false}
+                          />
 
-                        {/* 8 Pure Branding Hitboxes */}
-                        {phase === "shore"
-                          ? SHORE_HOTSPOTS.map((spot, idx) => {
-                              const isHovered = hoveredIdx === idx;
-                              const isDiscovered =
-                                discoveredSpots.includes(idx);
+                          <div
+                            className="swy-shore-sheen pointer-events-none absolute inset-0"
+                            aria-hidden="true"
+                          />
 
-                              return (
-                                <button
-                                  key={spot.code}
-                                  type="button"
-                                  onMouseEnter={() => setHoveredIdx(idx)}
-                                  onMouseLeave={() =>
-                                    setHoveredIdx((cur) =>
-                                      cur === idx ? null : cur
-                                    )
-                                  }
-                                  onFocus={() => setHoveredIdx(idx)}
-                                  onBlur={() =>
-                                    setHoveredIdx((cur) =>
-                                      cur === idx ? null : cur
-                                    )
-                                  }
-                                  onClick={() => handlePickBottle(idx)}
-                                  aria-label={
-                                    isEn
-                                      ? `Pick up bottle ${spot.code} from the shore`
-                                      : `拾起岸邊第 ${spot.code} 支漂流瓶`
-                                  }
-                                  className="swy-tap-clean group absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer bg-transparent p-0 focus-visible:outline-1 focus-visible:outline-white/70"
-                                  style={{
-                                    left: `${spot.x}%`,
-                                    top: `${spot.y}%`,
-                                    width: `${spot.w}%`,
-                                    height: `${spot.h}%`,
-                                    minWidth: "34px",
-                                    minHeight: "34px",
-                                    zIndex: isHovered ? 30 : 15,
-                                  }}
-                                >
-                                  <span
-                                    className={`pointer-events-none absolute left-1/2 flex -translate-x-1/2 flex-col items-center gap-1.5 whitespace-nowrap px-2.5 py-1 transition-[opacity,transform] duration-400 ease-out swy-tnum ${
-                                      spot.labelBelow
-                                        ? "top-[calc(100%+2px)]"
-                                        : "bottom-[calc(100%+2px)]"
-                                    } ${
-                                      isHovered
-                                        ? "translate-y-0 opacity-100"
-                                        : "translate-y-1.5 opacity-0"
-                                    }`}
-                                    aria-hidden="true"
+                          <div className="swy-shore-glare" aria-hidden="true" />
+
+                          {/* Pure Darkroom Moonlight Spotlight focusing onto the hovered bottle */}
+                          <div
+                            className="pointer-events-none absolute inset-0 transition-opacity duration-700"
+                            style={{
+                              opacity:
+                                !isTransitioning && hoveredIdx !== null
+                                  ? 1
+                                  : 0.35,
+                              background:
+                                !isTransitioning &&
+                                hoveredIdx !== null &&
+                                SHORE_HOTSPOTS[hoveredIdx]
+                                  ? `radial-gradient(ellipse 148px 108px at ${SHORE_HOTSPOTS[hoveredIdx].x}% ${SHORE_HOTSPOTS[hoveredIdx].y}%, rgba(248, 248, 249, 0.18) 0%, rgba(248, 248, 249, 0.04) 36%, rgba(5, 6, 9, 0.68) 100%)`
+                                  : "radial-gradient(ellipse 92% 88% at 50% 55%, transparent 56%, rgba(5, 6, 9, 0.44) 100%)",
+                            }}
+                            aria-hidden="true"
+                          />
+
+                          {/* 8 Pure Branding Hitboxes directly on the glass bottles */}
+                          {phase === "shore"
+                            ? SHORE_HOTSPOTS.map((spot, idx) => {
+                                const isHovered = hoveredIdx === idx;
+                                const isDiscovered =
+                                  discoveredSpots.includes(idx);
+
+                                return (
+                                  <button
+                                    key={spot.code}
+                                    type="button"
+                                    onMouseEnter={() => setHoveredIdx(idx)}
+                                    onMouseLeave={() =>
+                                      setHoveredIdx((cur) =>
+                                        cur === idx ? null : cur
+                                      )
+                                    }
+                                    onFocus={() => setHoveredIdx(idx)}
+                                    onBlur={() =>
+                                      setHoveredIdx((cur) =>
+                                        cur === idx ? null : cur
+                                      )
+                                    }
+                                    onClick={() => handlePickBottle(idx)}
+                                    aria-label={
+                                      isEn
+                                        ? `Pick up bottle ${spot.code} from the shore`
+                                        : `拾起岸邊第 ${spot.code} 支漂流瓶`
+                                    }
+                                    className="swy-tap-clean group absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer bg-transparent p-0 focus-visible:outline-1 focus-visible:outline-white/70"
+                                    style={{
+                                      left: `${spot.x}%`,
+                                      top: `${spot.y}%`,
+                                      width: `${spot.w}%`,
+                                      height: `${spot.h}%`,
+                                      minWidth: "44px",
+                                      minHeight: "44px",
+                                      zIndex: isHovered ? 30 : 15,
+                                    }}
                                   >
                                     <span
-                                      className="text-[10px] uppercase tracking-[0.26em] text-[#F8F8F9]"
-                                      style={{
-                                        fontFamily: "var(--font-sans)",
-                                        textShadow:
-                                          "0 2px 14px rgba(0, 0, 0, 0.96)",
-                                      }}
-                                    >
-                                      {spot.code} —{" "}
-                                      {isDiscovered
-                                        ? isEn
-                                          ? "Reopen"
-                                          : "重讀此頁"
-                                        : isEn
-                                          ? "Pick up"
-                                          : "拾起此瓶"}
-                                    </span>
-                                    <span
-                                      className={`h-px bg-[#F8F8F9]/55 transition-[width,opacity] duration-450 ease-out ${
+                                      className={`pointer-events-none absolute left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1.5 whitespace-nowrap px-2.5 py-1 transition-[opacity,transform] duration-400 ease-out sm:flex swy-tnum ${
+                                        spot.labelBelow
+                                          ? "top-[calc(100%+2px)]"
+                                          : "bottom-[calc(100%+2px)]"
+                                      } ${
                                         isHovered
-                                          ? "w-7 opacity-100"
-                                          : "w-0 opacity-0"
+                                          ? "translate-y-0 opacity-100"
+                                          : "translate-y-1.5 opacity-0"
                                       }`}
-                                    />
-                                  </span>
-                                </button>
-                              );
-                            })
-                          : null}
-                      </motion.div>
+                                      aria-hidden="true"
+                                    >
+                                      <span
+                                        className="text-[10px] uppercase tracking-[0.26em] text-[#F8F8F9]"
+                                        style={{
+                                          fontFamily: "var(--font-sans)",
+                                          textShadow:
+                                            "0 2px 14px rgba(0, 0, 0, 0.96)",
+                                        }}
+                                      >
+                                        {spot.code} —{" "}
+                                        {isDiscovered
+                                          ? isEn
+                                            ? "Reopen"
+                                            : "重讀此頁"
+                                          : isEn
+                                            ? "Pick up"
+                                            : "拾起此瓶"}
+                                      </span>
+                                      <span
+                                        className={`h-px bg-[#F8F8F9]/55 transition-[width,opacity] duration-450 ease-out ${
+                                          isHovered
+                                            ? "w-7 opacity-100"
+                                            : "w-0 opacity-0"
+                                        }`}
+                                      />
+                                    </span>
+                                  </button>
+                                );
+                              })
+                            : null}
+                        </motion.div>
+                      </div>
 
-                      {/* Seamless Borderless Darkroom Cinema Interlude — fades IN gently then fades OUT cleanly into paper */}
+                      {/* Soft darkroom edge feathering on mobile so the monochrome shoreline melts seamlessly into night */}
+                      {!isTransitioning ? (
+                        <>
+                          <div
+                            className="pointer-events-none absolute inset-x-0 top-0 z-20 h-14 bg-gradient-to-b from-[#050609] via-[#050609]/35 to-transparent sm:hidden"
+                            aria-hidden="true"
+                          />
+                          <div
+                            className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-14 bg-gradient-to-t from-[#050609] via-[#050609]/35 to-transparent sm:hidden"
+                            aria-hidden="true"
+                          />
+                          <div
+                            className="pointer-events-none absolute inset-y-0 left-0 z-20 w-8 bg-gradient-to-r from-[#050609]/75 to-transparent sm:hidden"
+                            aria-hidden="true"
+                          />
+                          <div
+                            className="pointer-events-none absolute inset-y-0 right-0 z-20 w-8 bg-gradient-to-l from-[#050609]/75 to-transparent sm:hidden"
+                            aria-hidden="true"
+                          />
+                        </>
+                      ) : null}
+
+                      {/* Seamless Borderless Darkroom Cinema Interlude — always centered in viewport regardless of horizontal pan */}
                       {isTransitioning ? (
                         <div
                           onClick={skipToUnfurl}
@@ -996,83 +1057,73 @@ export function DriftShoreGame() {
                     </div>
                   </div>
 
-                  {/* Mobile-first one-handed monochrome bottle index (zero overlap, pure branding) */}
+                  {/* Quiet mobile editorial caption + hairline tide scroll track (zero boxy buttons) */}
                   <motion.div
                     animate={{ opacity: isTransitioning ? 0 : 1 }}
                     transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                    className={`mt-4 flex flex-col gap-3 sm:hidden ${
+                    className={`mt-4 flex flex-col items-center gap-3 px-6 text-center sm:hidden ${
                       isTransitioning ? "pointer-events-none" : ""
                     }`}
                     style={{ fontFamily: "var(--font-sans)" }}
                   >
-                    <div className="flex items-center justify-between text-[11px] tracking-[0.14em] text-[#F2F0ED]/56 swy-tnum">
-                      <span>
-                        {isEn
-                          ? "Tap a bottle above or pick by number"
-                          : "點選岸邊玻璃瓶，或直接以編號拾起"}
-                      </span>
-                      {discoveredSpots.length > 0 ? (
-                        <span className="shrink-0 text-[#F2F0ED]/45">
-                          {discoveredSpots.length} / {SHORE_HOTSPOTS.length}
-                        </span>
-                      ) : null}
-                    </div>
-
+                    {/* 35mm darkroom hairline pan indicator */}
                     <div
-                      className="grid grid-cols-4 gap-2"
-                      role="group"
-                      aria-label={
-                        isEn
-                          ? "Bottle index along the shore"
-                          : "岸邊漂流瓶編號選取"
-                      }
+                      className="relative h-px w-24 overflow-hidden bg-white/15"
+                      aria-hidden="true"
                     >
-                      {SHORE_HOTSPOTS.map((spot, idx) => {
-                        const isDiscovered = discoveredSpots.includes(idx);
-                        return (
-                          <button
-                            key={`mobile-bottle-${spot.code}`}
-                            type="button"
-                            onClick={() => handlePickBottle(idx)}
-                            aria-label={
-                              isEn
-                                ? `Pick up bottle ${spot.code}`
-                                : `拾起編號 ${spot.code} 漂流瓶`
-                            }
-                            className={`swy-tap-clean relative flex min-h-[44px] cursor-pointer items-center justify-center border text-[12px] tracking-[0.22em] transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.96] focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-white/75 swy-tnum ${
-                              isDiscovered
-                                ? "border-white/25 bg-white/[0.08] text-[#F2F0ED]/92"
-                                : "border-white/14 bg-white/[0.025] text-[#F2F0ED]/74 active:border-white/35 active:bg-white/[0.1]"
-                            }`}
-                          >
-                            <span>{spot.code}</span>
-                            {isDiscovered ? (
-                              <span
-                                className="absolute right-1.5 top-1.5 h-1 w-1 rounded-full bg-[#F2F0ED]/65"
-                                aria-hidden="true"
-                              />
-                            ) : null}
-                          </button>
-                        );
-                      })}
+                      <span
+                        className="absolute left-0 top-0 h-full w-8 bg-[#F2F0ED]/72 transition-transform duration-100 ease-out"
+                        style={{
+                          transform: `translate3d(${(shorePanProgress * 64).toFixed(1)}px, 0, 0)`,
+                        }}
+                      />
                     </div>
 
-                    <div className="grid grid-cols-[1fr_auto] gap-2 pt-0.5">
+                    <p className="text-[11px] tracking-[0.16em] text-[#F2F0ED]/48">
+                      {isEn
+                        ? "Swipe along the shore and tap any bottle"
+                        : "左右輕滑海岸，輕觸任一支漂流瓶"}
+                    </p>
+
+                    <div className="flex items-center justify-center gap-5 swy-tnum">
                       <button
                         type="button"
                         onClick={handlePickRandomBottle}
-                        className="swy-tap-clean inline-flex min-h-[44px] cursor-pointer items-center justify-center border border-white/24 bg-[#F2F0ED]/[0.08] px-4 text-[11px] tracking-[0.2em] text-[#F2F0ED]/92 transition-[background-color,border-color,transform] duration-150 ease-out active:scale-[0.97] active:bg-[#F2F0ED]/[0.15] focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-white/75"
+                        className="swy-tap-clean inline-flex min-h-[44px] cursor-pointer items-center px-1 text-[11.5px] font-normal tracking-[0.22em] text-[#F2F0ED]/84 transition-[color,opacity,transform] duration-150 ease-out active:scale-[0.96] active:opacity-70 focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-white/70"
                       >
-                        {isEn ? "Let the tide choose" : "隨潮汐拾起一支"}
+                        <span className="border-b border-white/28 pb-0.5">
+                          {isEn ? "Let the tide choose" : "隨潮汐拾起"}
+                        </span>
                       </button>
+
+                      <span
+                        className="select-none text-[11px] text-[#F2F0ED]/28"
+                        aria-hidden="true"
+                      >
+                        ·
+                      </span>
 
                       <button
                         type="button"
                         onClick={handleNewTide}
-                        className="swy-tap-clean inline-flex min-h-[44px] cursor-pointer items-center justify-center border border-white/14 bg-transparent px-4 text-[11px] uppercase tracking-[0.18em] text-[#F2F0ED]/68 transition-[border-color,color,transform] duration-150 ease-out active:scale-[0.96] active:border-white/30 active:text-[#F2F0ED] focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-white/75"
+                        className="swy-tap-clean inline-flex min-h-[44px] cursor-pointer items-center px-1 text-[11.5px] font-normal tracking-[0.22em] text-[#F2F0ED]/56 transition-[color,transform] duration-150 ease-out active:scale-[0.96] active:text-[#F2F0ED] focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-white/70"
                       >
                         {isEn ? "New tide" : "重新漲潮"}
                       </button>
+
+                      {discoveredSpots.length > 0 ? (
+                        <>
+                          <span
+                            className="select-none text-[11px] text-[#F2F0ED]/28"
+                            aria-hidden="true"
+                          >
+                            ·
+                          </span>
+                          <span className="text-[10.5px] tracking-[0.18em] text-[#F2F0ED]/44">
+                            {discoveredSpots.length} / {SHORE_HOTSPOTS.length}
+                          </span>
+                        </>
+                      ) : null}
                     </div>
                   </motion.div>
 
