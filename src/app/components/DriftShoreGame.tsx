@@ -601,13 +601,31 @@ export function DriftShoreGame() {
         return;
       }
       setLeafHandedOver(false);
-      paperFxSeqRef.current += 1;
-      setPaperFx({
-        id: paperFxSeqRef.current,
-        mode: "unfold",
-        seed: 7 + spotIdx * 13,
-        targetRect: null,
+      if (modalScrollRef.current) modalScrollRef.current.scrollTop = 0;
+
+      // Measure the exact mounted HTML .swy-book-leaf rect on the next paint so the 3D paper lands pixel-perfect
+      const rafId = window.requestAnimationFrame(() => {
+        const rect = parchmentFrameRef.current?.getBoundingClientRect();
+        const targetRect =
+          rect && rect.width > 120
+            ? {
+                left: rect.left,
+                top: rect.top,
+                width: rect.width,
+                height: rect.height,
+              }
+            : null;
+        paperFxSeqRef.current += 1;
+        setPaperFx({
+          id: paperFxSeqRef.current,
+          mode: "unfold",
+          seed: 7 + spotIdx * 13,
+          targetRect,
+        });
       });
+      timersRef.current.push(
+        window.setTimeout(() => window.cancelAnimationFrame(rafId), 2000)
+      );
     },
     [reduce]
   );
@@ -1307,33 +1325,23 @@ export function DriftShoreGame() {
                 <div className="swy-parchment-stage mx-auto w-full max-w-[668px]">
                   <motion.div
                     key={`leaf-${pickedProduct.id}-${pickedSpotIdx}`}
-                    initial={reduce ? { opacity: 1 } : { opacity: 0, scale: 0.992 }}
+                    initial={reduce ? { opacity: 1 } : { opacity: 0 }}
                     animate={
                       isClosingLeaf
                         ? {
                             opacity: 0,
-                            scale: 0.985,
-                            transition: {
-                              duration: 0.14,
-                              ease: [0.22, 1, 0.36, 1],
-                            },
+                            transition: { duration: 0.08 },
                           }
                         : leafHandedOver
                           ? {
                               opacity: 1,
-                              scale: 1,
-                              transition: {
-                                duration: reduce ? 0 : 0.38,
-                                ease: [0.22, 1, 0.36, 1],
-                              },
+                              transition: { duration: 0.06 },
                             }
                           : {
                               opacity: 0,
-                              scale: 0.992,
                               transition: { duration: 0 },
                             }
                     }
-                    style={{ transformOrigin: "50% 24%" }}
                     className="swy-book-leaf-wrap relative flex w-full flex-col"
                   >
                     {/* Subtle underlying cotton sheet tilted 0.55deg for physical stacked paper shape */}
@@ -1370,7 +1378,11 @@ export function DriftShoreGame() {
                         aria-hidden="true"
                       />
 
-                      <article className="relative z-10 mx-auto max-w-[28.5rem]">
+                      <article
+                        className={`relative z-10 mx-auto max-w-[28.5rem] transition-opacity duration-150 ${
+                          paperFx?.mode === "fold" ? "opacity-0" : "opacity-100"
+                        }`}
+                      >
                         {/* Classic Book Chapter Header — strict monotonic sequence 0 -> 1 -> 2 */}
                         <header className="text-center">
                           <SequentialInkBlock

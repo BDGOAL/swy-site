@@ -365,8 +365,9 @@ function getCanonicalPaperConfig(viewportWidth: number) {
   const isCompact = viewportWidth < 640;
   return {
     isCompact,
-    aspect: isCompact ? 1.45 : 1.15,
-    detail: isCompact ? 44 : 56,
+    // Tall enough to span from top bar past tall-phone viewport bottom (e.g. 932px Pro Max) when flat
+    aspect: isCompact ? 2.25 : 1.4,
+    detail: isCompact ? 42 : 52,
   };
 }
 
@@ -519,36 +520,34 @@ export default function PaperUnfoldStage({
     const { isCompact, aspect: canonicalAspect, detail } =
       getCanonicalPaperConfig(viewportWidth);
 
-    // Align 3D paper size & center with the real HTML 160gsm book leaf viewport area
-    const targetW =
+    // Align 3D flattened sheet edge-for-edge with the real HTML 160gsm book leaf
+    // (Account for ~1.5% organic SVG clip-path inset on left/right of .swy-book-leaf)
+    const rawW =
       targetRect && targetRect.width > 120
         ? targetRect.width
         : isCompact
           ? Math.max(280, viewportWidth - 20)
           : Math.min(668, viewportWidth - 48);
+    const targetW = rawW * 0.976;
 
-    const targetH = Math.min(
-      viewportHeight - (isCompact ? 92 : 108),
-      Math.round(targetW * canonicalAspect)
-    );
+    const sheetWorldH = targetW * canonicalAspect;
 
     const targetCenterX =
       targetRect && targetRect.width > 120
         ? targetRect.left + targetRect.width / 2
         : viewportWidth / 2;
 
-    const targetCenterY =
-      targetRect && targetRect.height > 160
-        ? Math.max(
-            targetH / 2 + 54,
-            Math.min(
-              viewportHeight - targetH / 2 - 20,
-              targetRect.top + targetH / 2
-            )
-          )
-        : Math.max(targetH / 2 + (isCompact ? 62 : 76), viewportHeight / 2);
+    // Flat top edge lands precisely on the real HTML leaf's top (or 0 when scrolled down during fold)
+    const targetTopY =
+      targetRect && targetRect.width > 120
+        ? Math.max(0, targetRect.top)
+        : isCompact
+          ? 58
+          : 74;
 
-    // Always hit the prewarmed canonical path (0ms startup); vary orientation per bottle via mirror/tilt
+    const targetCenterY = targetTopY + sheetWorldH / 2;
+
+    // Always hit the prewarmed canonical path (0ms startup)
     const paperPath = getOrBuildPaperPath(
       canonicalAspect,
       detail,
@@ -641,8 +640,8 @@ export default function PaperUnfoldStage({
           outgoingLight = mix(diffuseColor.rgb, outgoingLight, paperLighting);
           #ifdef USE_BUMPMAP
             float fiber = texture2D(bumpMap, vBumpMapUv).r;
-            vec3 tint = vec3(0.99, 0.93, 0.82);
-            outgoingLight *= mix(vec3(1.0), tint * (0.64 + 0.4 * fiber), paperGrain);
+            vec3 tint = vec3(0.99, 0.94, 0.85);
+            outgoingLight *= mix(vec3(1.0), tint * (0.68 + 0.36 * fiber), paperGrain * paperLighting);
           #endif
           #include <opaque_fragment>
         `
@@ -694,36 +693,39 @@ export default function PaperUnfoldStage({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(viewportWidth, viewportHeight, false);
 
-    // Position the 3D sheet so its flattened plane aligns directly with the real HTML leaf
-    const sheetScale = targetW;
-    const mirrorX = seed % 2 === 0 ? -1 : 1;
-    sheet.scale.set(sheetScale * mirrorX, sheetScale, sheetScale);
-    const offsetX = targetCenterX - viewportWidth / 2;
-    const offsetY = viewportHeight / 2 - targetCenterY;
+    // Positive scale only (never negative scale, which flips triangle winding and exposes BackSide)
+    sheet.scale.setScalar(targetW);
 
-    // Physics springs for dramatic yet poetic unfold / fold motion
+    // Flat resting position aligned edge-to-edge with the real HTML book leaf;
+    // crumpled ball floats gracefully in the visual center of the darkroom viewport
+    const flatOffsetX = targetCenterX - viewportWidth / 2;
+    const flatOffsetY = viewportHeight / 2 - targetCenterY;
+    const wadOffsetX = 0;
+    const wadOffsetY = 0;
+
+    const tiltSign = seed % 2 === 0 ? 1 : -1;
     const isUnfold = mode === "unfold";
-    const amount = spring(isUnfold ? 0.95 : 0.02);
-    const memory = spring(isUnfold ? 0.28 : 0.06);
-    const rotX = spring(isUnfold ? 0.3 : 0);
-    const rotY = spring(isUnfold ? -0.24 * mirrorX : 0);
-    const rotZ = spring(isUnfold ? -0.09 * mirrorX : 0);
-    const posZ = spring(isUnfold ? -90 : 0);
+
+    // Physics springs: unfold travels from centered crumpled wad -> exact flat leaf coordinates
+    // Fold starts flat at exact leaf coordinates -> gathers into centered crumpled wad
+    const amount = spring(isUnfold ? 0.95 : 0);
+    const memory = spring(isUnfold ? 0.24 : 0);
+    const rotX = spring(isUnfold ? 0.28 : 0);
+    const rotY = spring(isUnfold ? -0.22 * tiltSign : 0);
+    const rotZ = spring(isUnfold ? -0.075 * tiltSign : 0);
+    const posX = spring(isUnfold ? wadOffsetX : flatOffsetX);
+    const posY = spring(isUnfold ? wadOffsetY : flatOffsetY);
+    const posZ = spring(isUnfold ? -85 : 0);
 
     if (isUnfold) {
       amount.target = 0;
-      memory.target = 0.03;
+      memory.target = 0;
       rotX.target = 0;
       rotY.target = 0;
       rotZ.target = 0;
+      posX.target = flatOffsetX;
+      posY.target = flatOffsetY;
       posZ.target = 0;
-    } else {
-      amount.target = 0.96;
-      memory.target = 0.3;
-      rotX.target = 0.26;
-      rotY.target = 0.2 * mirrorX;
-      rotZ.target = 0.08 * mirrorX;
-      posZ.target = -105;
     }
 
     let prevAmount = -1;
@@ -748,9 +750,10 @@ export default function PaperUnfoldStage({
           (creased[i] - original[i]) * memory.value * (1 - fold);
       }
 
-      const relax = (1 - fold) * (1 - fold);
+      // Fade curl smoothly to zero as fold settles to flat so 3D plane matches flat HTML leaf with 0px shift
+      const curlWeight = THREE.MathUtils.smoothstep(fold, 0, 0.22) * (1 - fold);
       for (let i = 0; i < count; i++) {
-        positions[i * 3 + 2] += curl[i] * relax;
+        positions[i * 3 + 2] += curl[i] * curlWeight;
       }
 
       for (let face = 0; face < indices.length; face += 3) {
@@ -803,30 +806,29 @@ export default function PaperUnfoldStage({
 
       geometry.attributes.position.needsUpdate = true;
       geometry.attributes.normal.needsUpdate = true;
-      lighting.value = THREE.MathUtils.lerp(
-        0.52,
-        1,
-        THREE.MathUtils.smoothstep(fold + memory.value, 0, 0.28)
+      // Converge lighting cleanly to 0 when flat so texture pixels match CSS .swy-book-leaf 1:1 (zero brightness jump)
+      lighting.value = THREE.MathUtils.smoothstep(
+        fold + memory.value * 0.65,
+        0.015,
+        0.3
       );
     }
 
-    // Apply 160gsm book paper texture immediately from preloaded cache if ready
+    // Apply 160gsm book paper texture matching CSS `background-size: 100% auto; background-position: top center; repeat-y`
     let loadedTexture: THREE.Texture | null = null;
     const applyPaperTexture = (tex: THREE.Texture) => {
       loadedTexture = tex;
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      tex.wrapS = THREE.ClampToEdgeWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
       const img = tex.image as HTMLImageElement;
-      if (img?.width && img?.height) {
-        const imgAspect = img.width / img.height;
-        const targetAspect = 1 / meshAspect;
-        let rx = 1;
-        let ry = 1;
-        if (imgAspect > targetAspect) rx = targetAspect / imgAspect;
-        else ry = imgAspect / targetAspect;
-        tex.repeat.set(rx, ry);
-        tex.offset.set((1 - rx) / 2, (1 - ry) / 2);
-      }
+      const imgHeightOverWidth =
+        img?.width && img?.height ? img.height / img.width : 1.5;
+      const ry = meshAspect / imgHeightOverWidth;
+      tex.repeat.set(1, ry);
+      // Align texture top (v = 1) directly with top of 3D paper sheet (y = +0.5 * meshAspect)
+      tex.offset.set(0, 1 - ry);
       frontMaterial.color.set("#ffffff");
       frontMaterial.map = tex;
       backMaterial.map = tex;
@@ -870,10 +872,12 @@ export default function PaperUnfoldStage({
     // Step-accumulated elapsed time (clamped per frame) so shader compile never skips early frames
     let elapsed = 0;
     let lastTime = 0;
-    const totalDuration = isUnfold ? 1.28 : 0.86;
-    const springDuration = isUnfold ? 0.72 : 0.48;
+    let foldTriggered = false;
+    const totalDuration = isUnfold ? 1.48 : 0.96;
+    const springDuration = isUnfold ? 0.68 : 0.48;
 
-    overlay.style.opacity = isUnfold ? "0.35" : "1";
+    // Unfold emerges softly from darkroom; fold cross-fades cleanly onto the flat HTML leaf first (0 -> 1) before crumpling
+    overlay.style.opacity = isUnfold ? "0.28" : "0";
 
     const tick = (now: number) => {
       if (disposed || completed) return;
@@ -883,40 +887,63 @@ export default function PaperUnfoldStage({
       lastTime = now;
       elapsed += dt;
 
+      const t = clamp(elapsed / totalDuration, 0, 1);
+
+      // For fold mode, wait until flat 3D sheet covers HTML leaf cleanly (t >= 0.12), then engage physical crumple
+      if (!isUnfold && !foldTriggered && t >= 0.12) {
+        foldTriggered = true;
+        amount.target = 0.96;
+        memory.target = 0.3;
+        rotX.target = 0.24;
+        rotY.target = 0.18 * tiltSign;
+        rotZ.target = 0.07 * tiltSign;
+        posX.target = wadOffsetX;
+        posY.target = wadOffsetY;
+        posZ.target = -100;
+      }
+
       advance(amount, dt, springDuration);
-      advance(memory, dt, springDuration * 1.15);
-      advance(rotX, dt, springDuration * 0.92);
-      advance(rotY, dt, springDuration * 0.92);
-      advance(rotZ, dt, springDuration * 0.92);
+      advance(memory, dt, springDuration * 1.1);
+      advance(rotX, dt, springDuration * 0.9);
+      advance(rotY, dt, springDuration * 0.9);
+      advance(rotZ, dt, springDuration * 0.9);
+      advance(posX, dt, springDuration * 0.92);
+      advance(posY, dt, springDuration * 0.92);
       advance(posZ, dt, springDuration * 0.92);
 
       deform();
 
-      sheet.position.set(offsetX, offsetY, posZ.value);
+      sheet.position.set(posX.value, posY.value, posZ.value);
       sheet.rotation.set(rotX.value, rotY.value, rotZ.value);
       renderer.render(scene, camera);
 
-      const t = clamp(elapsed / totalDuration, 0, 1);
-
       if (isUnfold) {
-        if (t < 0.14) {
-          overlay.style.opacity = (0.35 + (t / 0.14) * 0.65).toFixed(3);
-        } else if (t > 0.78) {
-          overlay.style.opacity = Math.max(0, 1 - (t - 0.78) / 0.22).toFixed(3);
+        if (t < 0.12) {
+          overlay.style.opacity = (0.28 + (t / 0.12) * 0.72).toFixed(3);
+        } else if (t > 0.66) {
+          // Smoothly dissolve static flat 3D plane away while identical HTML leaf is already solid underneath
+          const fade = (t - 0.66) / 0.34;
+          const easedFade = fade * fade * (3 - 2 * fade);
+          overlay.style.opacity = Math.max(0, 1 - easedFade).toFixed(3);
         } else {
           overlay.style.opacity = "1";
         }
-        if (t >= 0.74 && !handedOver) {
+        // Reveal identical HTML leaf underneath BEFORE 3D sheet starts fading -> zero dip, zero jump
+        if (t >= 0.62 && !handedOver) {
           triggerHandover();
         }
       } else {
-        if (t >= 0.05 && !handedOver) {
-          triggerHandover();
-        }
-        if (t > 0.72) {
-          overlay.style.opacity = Math.max(0, 1 - (t - 0.72) / 0.28).toFixed(3);
+        if (t < 0.13) {
+          // Smoothly veil the flat HTML leaf with pixel-matched flat 3D cotton paper
+          overlay.style.opacity = clamp(t / 0.13, 0, 1).toFixed(3);
+        } else if (t > 0.74) {
+          const fade = (t - 0.74) / 0.26;
+          overlay.style.opacity = Math.max(0, 1 - fade * fade).toFixed(3);
         } else {
           overlay.style.opacity = "1";
+        }
+        if (t >= 0.13 && !handedOver) {
+          triggerHandover();
         }
       }
 
@@ -931,7 +958,7 @@ export default function PaperUnfoldStage({
 
     // Draw first crumpled/flat frame immediately before scheduling rAF
     deform();
-    sheet.position.set(offsetX, offsetY, posZ.value);
+    sheet.position.set(posX.value, posY.value, posZ.value);
     sheet.rotation.set(rotX.value, rotY.value, rotZ.value);
     renderer.render(scene, camera);
     rafId = window.requestAnimationFrame(tick);
