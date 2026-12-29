@@ -1,4 +1,6 @@
 import {
+  lazy,
+  Suspense,
   useState,
   useMemo,
   useCallback,
@@ -22,6 +24,16 @@ import {
   usePrefersReducedMotion,
 } from "../utils/editorialLandingMotion";
 import { LocalizedLink } from "./LocalizedLink";
+
+const LazyPaperUnfoldStage = lazy(() => import("./PaperUnfoldStage"));
+
+type PaperFxState = {
+  id: number;
+  mode: "unfold" | "fold";
+  seed: number;
+  targetRect: { left: number; top: number; width: number; height: number } | null;
+  afterFold?: "shore" | "close";
+} | null;
 
 interface BottleHotspot {
   code: string;
@@ -196,6 +208,9 @@ export function DriftShoreGame() {
   const [showScrollCue, setShowScrollCue] = useState(true);
   const [isClosingLeaf, setIsClosingLeaf] = useState(false);
   const [shorePanProgress, setShorePanProgress] = useState(0.5);
+  const [paperFx, setPaperFx] = useState<PaperFxState>(null);
+  const [leafHandedOver, setLeafHandedOver] = useState(true);
+  const paperFxSeqRef = useRef(0);
 
   // Monotonic strictly-ordered ink reveal state: revealedOrder advances +1 strictly up to maxVisibleOrder
   const [revealedOrder, setRevealedOrder] = useState(-1);
@@ -268,11 +283,77 @@ export function DriftShoreGame() {
     parchmentFrameRef.current?.classList.remove("is-hover");
   }, []);
 
-  const handleCloseModal = useCallback(() => {
+  const handleCloseModalImmediate = useCallback(() => {
     clearAllTimers();
     resetShoreHover();
+    setPaperFx(null);
+    setIsClosingLeaf(false);
+    setLeafHandedOver(true);
     closeShoreModal();
   }, [clearAllTimers, resetShoreHover, closeShoreModal]);
+
+  const startFoldTransition = useCallback(
+    (afterFold: "shore" | "close") => {
+      clearAllTimers();
+      resetShoreHover();
+
+      if (phase !== "unfurl" || reduce) {
+        if (afterFold === "close") {
+          handleCloseModalImmediate();
+        } else {
+          setPaperFx(null);
+          setIsClosingLeaf(false);
+          setLeafHandedOver(true);
+          setPhase("shore");
+          setHoveredIdx(null);
+          setRevealAllInk(false);
+          setShowScrollCue(true);
+          if (modalScrollRef.current) modalScrollRef.current.scrollTop = 0;
+        }
+        return;
+      }
+
+      // Already folding -> ignore duplicate clicks
+      if (paperFx?.mode === "fold") return;
+
+      const rect = parchmentFrameRef.current?.getBoundingClientRect();
+      const targetRect =
+        rect && rect.width > 120
+          ? {
+              left: rect.left,
+              top: rect.top,
+              width: rect.width,
+              height: rect.height,
+            }
+          : null;
+
+      paperFxSeqRef.current += 1;
+      setPaperFx({
+        id: paperFxSeqRef.current,
+        mode: "fold",
+        seed: 7 + (pickedSpotIdx ?? 0) * 13,
+        targetRect,
+        afterFold,
+      });
+    },
+    [
+      clearAllTimers,
+      resetShoreHover,
+      phase,
+      reduce,
+      paperFx,
+      pickedSpotIdx,
+      handleCloseModalImmediate,
+    ]
+  );
+
+  const handleCloseModal = useCallback(() => {
+    if (phase === "unfurl" && !reduce) {
+      startFoldTransition("close");
+      return;
+    }
+    handleCloseModalImmediate();
+  }, [phase, reduce, startFoldTransition, handleCloseModalImmediate]);
 
   // Reset cleanly whenever modal closes
   useEffect(() => {
@@ -284,11 +365,26 @@ export function DriftShoreGame() {
       setRevealAllInk(false);
       setShowScrollCue(true);
       setIsClosingLeaf(false);
+      setPaperFx(null);
+      setLeafHandedOver(true);
       setRevealedOrder(-1);
       setMaxVisibleOrder(-1);
       blockElsRef.current = [];
     }
   }, [isOpen, clearAllTimers, resetShoreHover]);
+
+  // Quietly pre-load the lazy Three.js paper physics chunk & warm the solver cache while user browses the shore
+  useEffect(() => {
+    if (!isOpen || reduce) return;
+    const t = window.setTimeout(() => {
+      import("./PaperUnfoldStage")
+        .then((mod) => mod.prewarmPaperUnfold())
+        .catch(() => {
+          // Graceful fallback if chunk preload fails
+        });
+    }, 360);
+    return () => window.clearTimeout(t);
+  }, [isOpen, reduce]);
 
   // Center the mobile panoramic shoreline whenever returning to the shore stage
   useEffect(() => {
@@ -407,7 +503,7 @@ export function DriftShoreGame() {
     if (!scroller) return;
 
     scroller.scrollTop = 0;
-    if (phase !== "unfurl" || !activeDetails) {
+    if (phase !== "unfurl" || !activeDetails || !leafHandedOver) {
       setRevealedOrder(-1);
       setMaxVisibleOrder(-1);
       return;
@@ -461,18 +557,18 @@ export function DriftShoreGame() {
       scroller.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, [phase, pickedSpotIdx, locale, reduce, activeDetails]);
+  }, [phase, pickedSpotIdx, locale, reduce, activeDetails, leafHandedOver]);
 
   // Single monotonic sequential scheduler: advances revealedOrder strictly +1 at a time
   useEffect(() => {
-    if (phase !== "unfurl" || reduce || revealAllInk) return;
+    if (phase !== "unfurl" || !leafHandedOver || reduce || revealAllInk) return;
     if (revealedOrder >= maxVisibleOrder) return;
 
     const backlog = maxVisibleOrder - revealedOrder;
     let waitMs: number;
     if (revealedOrder === -1) {
-      // Initial breathing pause right as the 160gsm cotton paper develops into view
-      waitMs = 380;
+      // Short breath right as the flattened 3D paper hands over to the real 160gsm leaf
+      waitMs = 220;
     } else if (revealedOrder <= 2 && backlog <= 3) {
       // Deliberate poetic cadence for Chapter -> Italic Title -> Epigraph when reading from top
       waitMs = 520;
@@ -493,38 +589,72 @@ export function DriftShoreGame() {
     }, waitMs);
 
     return () => window.clearTimeout(timer);
-  }, [phase, revealedOrder, maxVisibleOrder, reduce, revealAllInk]);
+  }, [phase, leafHandedOver, revealedOrder, maxVisibleOrder, reduce, revealAllInk]);
 
-  // Graceful page-turn exit back to the black-sand shore
+  const enterUnfurlWithPaperFx = useCallback(
+    (spotIdx: number) => {
+      setIsClosingLeaf(false);
+      setPhase("unfurl");
+      if (reduce) {
+        setLeafHandedOver(true);
+        setPaperFx(null);
+        return;
+      }
+      setLeafHandedOver(false);
+      paperFxSeqRef.current += 1;
+      setPaperFx({
+        id: paperFxSeqRef.current,
+        mode: "unfold",
+        seed: 7 + spotIdx * 13,
+        targetRect: null,
+      });
+    },
+    [reduce]
+  );
+
+  // 3D physical fold-up back to the black-sand shore
   const handleBackToShore = useCallback(() => {
-    clearAllTimers();
-    resetShoreHover();
-    if (phase === "unfurl" && !reduce) {
-      setIsClosingLeaf(true);
-      const t = window.setTimeout(() => {
-        setIsClosingLeaf(false);
-        setPhase("shore");
-        setHoveredIdx(null);
-        setRevealAllInk(false);
-        setShowScrollCue(true);
-        if (modalScrollRef.current) modalScrollRef.current.scrollTop = 0;
-      }, 280);
-      timersRef.current = [t];
-      return;
-    }
-
-    setIsClosingLeaf(false);
-    setPhase("shore");
-    setHoveredIdx(null);
-    setRevealAllInk(false);
-    setShowScrollCue(true);
-    if (modalScrollRef.current) modalScrollRef.current.scrollTop = 0;
-  }, [clearAllTimers, resetShoreHover, phase, reduce]);
+    startFoldTransition("shore");
+  }, [startFoldTransition]);
 
   const skipToUnfurl = useCallback(() => {
     clearAllTimers();
-    setPhase("unfurl");
-  }, [clearAllTimers]);
+    enterUnfurlWithPaperFx(pickedSpotIdx ?? 0);
+  }, [clearAllTimers, enterUnfurlWithPaperFx, pickedSpotIdx]);
+
+  const handlePaperFxHandover = useCallback(() => {
+    setPaperFx((current) => {
+      if (!current) return current;
+      if (current.mode === "unfold") {
+        setLeafHandedOver(true);
+      } else {
+        setIsClosingLeaf(true);
+      }
+      return current;
+    });
+  }, []);
+
+  const handlePaperFxComplete = useCallback(() => {
+    setPaperFx((current) => {
+      if (!current) return null;
+      if (current.mode === "unfold") {
+        setLeafHandedOver(true);
+      } else {
+        setIsClosingLeaf(false);
+        setLeafHandedOver(true);
+        if (current.afterFold === "close") {
+          window.setTimeout(() => closeShoreModal(), 0);
+        } else {
+          setPhase("shore");
+          setHoveredIdx(null);
+          setRevealAllInk(false);
+          setShowScrollCue(true);
+          if (modalScrollRef.current) modalScrollRef.current.scrollTop = 0;
+        }
+      }
+      return null;
+    });
+  }, [closeShoreModal]);
 
   const handlePickBottle = useCallback(
     (spotIdx: number) => {
@@ -537,6 +667,7 @@ export function DriftShoreGame() {
       setRevealAllInk(false);
       setShowScrollCue(true);
       setIsClosingLeaf(false);
+      setPaperFx(null);
       setRevealedOrder(-1);
       setMaxVisibleOrder(-1);
       setDiscoveredSpots((prev) =>
@@ -544,15 +675,16 @@ export function DriftShoreGame() {
       );
 
       if (reduce) {
+        setLeafHandedOver(true);
         setPhase("unfurl");
         return;
       }
 
-      // Seamless 35mm darkroom dissolve:
+      // Seamless 35mm darkroom dissolve -> 3D physical cotton paper unfold:
       // 0ms: border & header dissolve away + slow dolly-in onto the real bottle on wet sand
       // 860ms: pure borderless darkroom title card softly fades in
-      // 2120ms: title card softly fades out into pure black
-      // 2620ms: 160gsm organic cotton paper leaf develops smoothly into view
+      // 2060ms: title card softly fades out into pure black
+      // 2520ms: 3D crumpled 160gsm cotton paper unfolds physically & hands over to real leaf
       setPhase("approach");
 
       const t1 = window.setTimeout(() => {
@@ -561,15 +693,15 @@ export function DriftShoreGame() {
 
       const t2 = window.setTimeout(() => {
         setPhase("preludeFade");
-      }, 2120);
+      }, 2060);
 
       const t3 = window.setTimeout(() => {
-        setPhase("unfurl");
-      }, 2620);
+        enterUnfurlWithPaperFx(spotIdx);
+      }, 2520);
 
       timersRef.current = [t1, t2, t3];
     },
-    [phase, clearAllTimers, resetShoreHover, reduce]
+    [phase, clearAllTimers, resetShoreHover, reduce, enterUnfurlWithPaperFx]
   );
 
   const handleNewTide = useCallback(() => {
@@ -705,15 +837,23 @@ export function DriftShoreGame() {
               }`}
               onMouseDown={(e) => e.stopPropagation()}
             >
-              {/* Quiet modal top bar — gracefully dissolves out during darkroom cinema cut so zero chrome interrupts */}
+              {/* Quiet modal top bar — gracefully dissolves out during darkroom cut and 3D paper unfold/fold */}
               <motion.div
                 animate={{
-                  opacity: isTransitioning ? 0 : 1,
+                  opacity:
+                    isTransitioning ||
+                    (isUnfurled && (!leafHandedOver || isClosingLeaf || paperFx?.mode === "fold"))
+                      ? 0
+                      : 1,
                 }}
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                 className={
                   isUnfurled
-                    ? "sticky top-0 z-30 -mx-2 mb-3 flex items-center justify-between gap-3 bg-gradient-to-b from-[#050609]/92 via-[#050609]/76 to-transparent px-2 pb-2.5 pt-1.5 backdrop-blur-[2px] sm:mb-5 sm:gap-4 sm:pb-4 sm:pt-2"
+                    ? `sticky top-0 z-30 -mx-2 mb-3 flex items-center justify-between gap-3 bg-gradient-to-b from-[#050609]/92 via-[#050609]/76 to-transparent px-2 pb-2.5 pt-1.5 backdrop-blur-[2px] sm:mb-5 sm:gap-4 sm:pb-4 sm:pt-2 ${
+                        !leafHandedOver || isClosingLeaf || paperFx?.mode === "fold"
+                          ? "pointer-events-none"
+                          : ""
+                      }`
                     : `mb-4 flex items-start justify-between gap-3 px-5 sm:mb-4 sm:gap-4 sm:px-0 ${
                         isTransitioning ? "pointer-events-none" : ""
                       }`
@@ -1167,45 +1307,33 @@ export function DriftShoreGame() {
                 <div className="swy-parchment-stage mx-auto w-full max-w-[668px]">
                   <motion.div
                     key={`leaf-${pickedProduct.id}-${pickedSpotIdx}`}
-                    initial={
-                      reduce
-                        ? { opacity: 1 }
-                        : {
-                            opacity: 0,
-                            rotateX: 4.5,
-                            scale: 0.968,
-                            y: 26,
-                            filter: "brightness(0.76)",
-                          }
-                    }
+                    initial={reduce ? { opacity: 1 } : { opacity: 0, scale: 0.992 }}
                     animate={
                       isClosingLeaf
                         ? {
                             opacity: 0,
-                            rotateY: 6,
-                            x: 24,
-                            scale: 0.97,
-                            filter: "brightness(0.85)",
+                            scale: 0.985,
                             transition: {
-                              duration: 0.26,
+                              duration: 0.14,
                               ease: [0.22, 1, 0.36, 1],
                             },
                           }
-                        : {
-                            opacity: 1,
-                            rotateX: 0,
-                            rotateY: 0,
-                            scale: 1,
-                            x: 0,
-                            y: 0,
-                            filter: "brightness(1)",
-                          }
+                        : leafHandedOver
+                          ? {
+                              opacity: 1,
+                              scale: 1,
+                              transition: {
+                                duration: reduce ? 0 : 0.38,
+                                ease: [0.22, 1, 0.36, 1],
+                              },
+                            }
+                          : {
+                              opacity: 0,
+                              scale: 0.992,
+                              transition: { duration: 0 },
+                            }
                     }
-                    transition={{
-                      duration: reduce ? 0 : 1.25,
-                      ease: [0.16, 1, 0.3, 1],
-                    }}
-                    style={{ transformOrigin: "50% 14%" }}
+                    style={{ transformOrigin: "50% 24%" }}
                     className="swy-book-leaf-wrap relative flex w-full flex-col"
                   >
                     {/* Subtle underlying cotton sheet tilted 0.55deg for physical stacked paper shape */}
@@ -1400,7 +1528,7 @@ export function DriftShoreGame() {
                               to={ROUTES.product(pickedProduct.id)}
                               onClick={(e) => {
                                 e.stopPropagation();
-                                handleCloseModal();
+                                handleCloseModalImmediate();
                               }}
                               className="swy-tap-clean swy-story-cta inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 border border-[#191613] bg-[#191613] px-8 py-3 text-[11px] font-medium uppercase tracking-[0.24em] text-[#F2ECE2] shadow-[0_10px_24px_rgba(25,22,19,0.24)] hover:bg-[#0D0B0A] sm:w-auto sm:min-w-[230px]"
                               style={{ fontFamily: "var(--font-sans)" }}
@@ -1445,7 +1573,10 @@ export function DriftShoreGame() {
 
                   {/* Quiet floating scroll hint at viewport bottom — disappears once reader starts scrolling */}
                   <AnimatePresence>
-                    {showScrollCue ? (
+                    {showScrollCue &&
+                    leafHandedOver &&
+                    !isClosingLeaf &&
+                    paperFx?.mode !== "fold" ? (
                       <motion.div
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -1472,6 +1603,21 @@ export function DriftShoreGame() {
               ) : null}
             </motion.div>
           </div>
+
+          {/* 3D Three.js physical cotton paper unfold / fold-up transition overlay */}
+          {paperFx ? (
+            <Suspense fallback={null}>
+              <LazyPaperUnfoldStage
+                key={paperFx.id}
+                mode={paperFx.mode}
+                src="/shore/book-paper-texture.webp"
+                seed={paperFx.seed}
+                targetRect={paperFx.targetRect}
+                onHandover={handlePaperFxHandover}
+                onComplete={handlePaperFxComplete}
+              />
+            </Suspense>
+          ) : null}
         </motion.div>
       ) : null}
     </AnimatePresence>
